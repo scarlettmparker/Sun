@@ -1,6 +1,5 @@
 import { memo, useMemo } from "react";
 import { useTranslation } from "@sun/i18n";
-import { FileText } from "lucide-preact";
 import { Card, CardBody, CardDescription, CardHeader, CardTitle } from "@sun/components";
 import { getAge, getExperienceYoE } from "~/utils/age";
 import styles from "./hero-card.module.css";
@@ -48,17 +47,6 @@ const HeroCard = (props: HeroCardProps) => {
           <div className={styles.header_text}>
             <CardTitle className={styles.title_row}>
               <span>{t("hero.name")}</span>
-              <a
-                href="/cv.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.cv_link}
-                title="Open CV"
-                aria-label="Open CV"
-              >
-                <FileText className={styles.cv_icon} aria-hidden="true" />
-                CV
-              </a>
             </CardTitle>
             <CardDescription>
               <span>{t("hero.location")}</span>

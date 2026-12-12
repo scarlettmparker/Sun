@@ -14,7 +14,6 @@ public/*
 !public/sitemap.xml
 !public/.well-known/
 !public/.well-known/security.txt
-!public/cv.pdf
 !public/fonts/
 !public/fonts/**
 public/_components/
