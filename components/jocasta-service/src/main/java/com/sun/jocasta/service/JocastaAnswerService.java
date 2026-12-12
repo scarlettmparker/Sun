@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,14 +31,14 @@ public class JocastaAnswerService {
   }
 
   /**
-   * Lists answers for question.
+   * Lists answers for several questions.
    *
-   * @param questionId - question id
+   * @param questionIds - question ids
    * @param pageable - pagination
    * @return page
    */
-  public Page<AnswerEntity> listByQuestion(UUID questionId, Pageable pageable) {
-    return repository.findByQuestionId(questionId, pageable);
+  public Page<AnswerEntity> listByQuestions(Collection<UUID> questionIds, Pageable pageable) {
+    return repository.findByQuestionIdIn(questionIds, pageable);
   }
 
   /**

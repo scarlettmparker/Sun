@@ -25,11 +25,18 @@ public class QuestionEntity {
   @Column(name = "stem", columnDefinition = "TEXT", nullable = false)
   private String stem;
 
+  @Column(name = "type", nullable = false)
+  private String type;
+
   @Column(name = "answer", columnDefinition = "TEXT", nullable = false)
   private String answer;
 
   @Column(name = "explanation", columnDefinition = "TEXT")
   private String explanation;
+
+  @Type(JsonBinaryType.class)
+  @Column(name = "options", columnDefinition = "jsonb")
+  private List<String> options;
 
   @Type(JsonBinaryType.class)
   @Column(name = "remote_object", columnDefinition = "jsonb", nullable = false)
@@ -59,6 +66,14 @@ public class QuestionEntity {
     this.stem = stem;
   }
 
+  public String getType() {
+    return type;
+  }
+
+  public void setType(String type) {
+    this.type = type;
+  }
+
   public String getAnswer() {
     return answer;
   }
@@ -73,6 +88,14 @@ public class QuestionEntity {
 
   public void setExplanation(String explanation) {
     this.explanation = explanation;
+  }
+
+  public List<String> getOptions() {
+    return options;
+  }
+
+  public void setOptions(List<String> options) {
+    this.options = options;
   }
 
   public List<String> getRemoteObject() {

@@ -30,6 +30,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -118,9 +119,9 @@ public class JocastaDataFetcher {
   }
 
   /**
-   * Lists answers for a question.
+   * Lists answers for several questions.
    *
-   * @param questionId - question id
+   * @param questionIds - question ids
    * @param pagination - caller-provided pagination
    * @return paged answers
    */
@@ -128,9 +129,21 @@ public class JocastaDataFetcher {
   @DgsData(parentType = "QuestionQueries", field = "listAnswers")
   @PreAuthorize("@permissions.has('graphql.jocasta.listAnswers')")
   @Transactional(readOnly = true)
-  public PagedAnswers listAnswers(@InputArgument String questionId, @InputArgument PaginationInput pagination) {
+  public PagedAnswers listAnswers(@InputArgument List<String> questionIds,
+      @InputArgument PaginationInput pagination) {
     Pageable pageable = toPageable(pagination);
-    Page<AnswerEntity> page = answerService.listByQuestion(UUID.fromString(questionId), pageable);
+    if (questionIds == null || questionIds.isEmpty()) {
+      return PagedAnswers.newBuilder()
+          .items(List.of())
+          .pageInfo(pageInfo(Page.empty(pageable)))
+          .build();
+    }
+    if (pageable.getSort().isUnsorted()) {
+      pageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+          Sort.by(Sort.Direction.DESC, "createdAt"));
+    }
+    List<UUID> ids = questionIds.stream().map(UUID::fromString).toList();
+    Page<AnswerEntity> page = answerService.listByQuestions(ids, pageable);
     List<Answer> items = page.getContent().stream().map(answerMapper::map).toList();
     return PagedAnswers.newBuilder().items(items).pageInfo(pageInfo(page)).build();
   }

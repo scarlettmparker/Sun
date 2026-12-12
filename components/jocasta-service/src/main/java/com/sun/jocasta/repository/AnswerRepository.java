@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public interface AnswerRepository extends JpaRepository<AnswerEntity, UUID>, JpaSpecificationExecutor<AnswerEntity> {
 
-  Page<AnswerEntity> findByQuestionId(UUID questionId, Pageable pageable);
+  Page<AnswerEntity> findByQuestionIdIn(Collection<UUID> questionIds, Pageable pageable);
 
   List<AnswerEntity> findByQuestionIdIn(Collection<UUID> questionIds);
 }

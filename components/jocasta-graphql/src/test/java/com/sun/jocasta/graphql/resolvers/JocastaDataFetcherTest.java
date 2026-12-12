@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.sun.jocasta.codegen.types.Answer;
@@ -15,6 +16,7 @@ import com.sun.jocasta.codegen.types.PagedAnswers;
 import com.sun.jocasta.codegen.types.PagedQuestions;
 import com.sun.jocasta.codegen.types.Question;
 import com.sun.jocasta.codegen.types.QuestionInput;
+import com.sun.jocasta.codegen.types.QuestionType;
 import com.sun.jocasta.codegen.types.SubmitAnswerResponse;
 import com.sun.jocasta.graphql.mappers.AnswerMapper;
 import com.sun.jocasta.graphql.mappers.QuestionMapper;
@@ -29,12 +31,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @DisplayName("JocastaDataFetcher")
 @ExtendWith(MockitoExtension.class)
@@ -99,7 +104,11 @@ class JocastaDataFetcherTest {
   @Test
   @DisplayName("bulkCreateQuestions delegates via mapper")
   void bulkCreateQuestions_delegatesViaMapper() {
-    QuestionInput input = QuestionInput.newBuilder().stem("What is ____ [concept]?").answer("answer").build();
+    QuestionInput input = QuestionInput.newBuilder()
+        .type(QuestionType.FILL)
+        .stem("What is ____ [concept]?")
+        .answer("answer")
+        .build();
     QuestionEntity entity = new QuestionEntity();
     entity.setStem("What is ____ [concept]?");
     QuestionEntity saved = new QuestionEntity();
@@ -178,20 +187,34 @@ class JocastaDataFetcherTest {
   }
 
   @Test
-  @DisplayName("listAnswers returns paged")
+  @DisplayName("listAnswers returns paged and defaults to newest first")
   void listAnswers_returnsPaged() {
     UUID qid = UUID.randomUUID();
     AnswerEntity entity = new AnswerEntity();
     entity.setId(UUID.randomUUID());
     entity.setQuestionId(qid);
     Page<AnswerEntity> page = new PageImpl<>(List.of(entity), PageRequest.of(0, 20), 1);
-    when(answerService.listByQuestion(eq(qid), any())).thenReturn(page);
+    when(answerService.listByQuestions(eq(List.of(qid)), any())).thenReturn(page);
     Answer mapped = Answer.newBuilder()
         .id(entity.getId().toString()).questionId(qid.toString()).myAnswer("my").correct(true).correctAnswer("c").build();
     when(answerMapper.map(entity)).thenReturn(mapped);
 
-    PagedAnswers result = fetcher.listAnswers(qid.toString(), null);
+    PagedAnswers result = fetcher.listAnswers(List.of(qid.toString()), null);
 
     assertThat(result.getItems()).hasSize(1);
+    ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+    verify(answerService).listByQuestions(eq(List.of(qid)), pageableCaptor.capture());
+    Sort.Order order = pageableCaptor.getValue().getSort().getOrderFor("createdAt");
+    assertThat(order).isNotNull();
+    assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
+  }
+
+  @Test
+  @DisplayName("listAnswers returns empty when no ids are given")
+  void listAnswers_emptyReturnsEmpty() {
+    PagedAnswers result = fetcher.listAnswers(List.of(), null);
+
+    assertThat(result.getItems()).isEmpty();
+    verifyNoInteractions(answerService);
   }
 }

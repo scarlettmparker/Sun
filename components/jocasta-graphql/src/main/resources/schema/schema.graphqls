@@ -1,8 +1,16 @@
+enum QuestionType {
+  MCQ
+  FILL
+  SHORT
+}
+
 type Question {
   id: ID!
+  type: QuestionType!
   stem: String!
   answer: String!
   explanation: String
+  options: [String!]
   remoteObject: [String!]!
   createdAt: DateTime!
 }
@@ -17,9 +25,11 @@ type Answer {
 }
 
 input QuestionInput {
+  type: QuestionType!
   stem: String!
   answer: String!
   explanation: String
+  options: [String!]
   remoteObject: [String!]
 }
 
@@ -36,7 +46,7 @@ type PagedAnswers {
 type QuestionQueries {
   listQuestions(remoteObject: String, pagination: PaginationInput): PagedQuestions!
   locateQuestion(id: ID!): Question
-  listAnswers(questionId: ID!, pagination: PaginationInput): PagedAnswers!
+  listAnswers(questionIds: [ID!]!, pagination: PaginationInput): PagedAnswers!
 }
 
 input AnswerInput {
