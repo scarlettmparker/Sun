@@ -130,13 +130,6 @@
         "body": "Front-end lead for a Next.js monorepo using the App Router and T3 stack. Built GraphQL APIs against a Spring Boot backend."
       }
     },
-    "spotify": {
-      "title": "Today's pick",
-      "subtitle": "cute - dancing under the sun",
-      "body": "Second single for \"dancing under the sun\", released 21 Jun 2026",
-      "listen": "Listen on spotify",
-      "image-alt": "cute - dancing under the sun cover art"
-    },
     "projects": {
       "visit": "Visit",
       "visit-github": "Visit GitHub",

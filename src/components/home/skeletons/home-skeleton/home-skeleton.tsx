@@ -2,7 +2,7 @@ import { Card, CardBody, CardHeader, Skeleton } from "@sun/components";
 import styles from "./home-skeleton.module.css";
 
 /**
- * Skeleton for home page. Mirrors HeroCard + SpotifyCard + ProjectGrid.
+ * Skeleton for home page. Mirrors HeroCard + ProjectGrid.
  */
 const HomeSkeleton = () => {
   return (
@@ -20,14 +20,6 @@ const HomeSkeleton = () => {
           </CardHeader>
           <CardBody>
             <Skeleton className={styles.hero_bio} />
-          </CardBody>
-        </Card>
-        <Card className={styles.spotify_card}>
-          <CardHeader>
-            <Skeleton className={styles.spotify_title} />
-          </CardHeader>
-          <CardBody>
-            <Skeleton className={styles.spotify_body} />
           </CardBody>
         </Card>
       </div>

@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollArea } from "@sun/components";
 import HeroCard from "~/components/home/hero-card";
-import SpotifyCard from "~/components/home/spotify-card";
 import ProjectGrid from "~/components/home/project-grid";
 import ProjectDetailDialog from "~/components/home/project-detail-dialog";
 import {
@@ -28,7 +27,6 @@ const HomePage = () => {
       <div className={styles.home_wrapper}>
         <div className={styles.hero_row}>
           <HeroCard className={styles.hero_card} />
-          <SpotifyCard className={styles.spotify_card} />
         </div>
         <ProjectGrid
           titleKey="projects.personal-title"
