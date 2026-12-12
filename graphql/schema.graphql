@@ -28,6 +28,7 @@ type Account {
   personId: ID!
   provider: String
   remoteUsers: [RemoteUser!]
+  roles: [String!]!
   status: AccountStatus!
   updatedAt: DateTime
   username: String!
@@ -158,6 +159,110 @@ type AttachedText {
   title: String!
 }
 
+type AuditChainVerification {
+  brokenAt: DateTime
+  brokenId: ID
+  checked: Int!
+  intact: Boolean!
+  keyed: Boolean!
+}
+
+type AuditEvent {
+  correlationId: ID
+  createdAt: DateTime
+  durationMs: Long
+  endpoint: String
+  errorMessage: String
+  eventType: String
+  hasEncryptedBeforePayload: Boolean!
+  hasEncryptedPayload: Boolean!
+  httpStatus: Int
+  id: ID!
+  ipAddress: String
+  namespace: String
+  operationName: String
+  operationType: AuditOperationType
+  outcome: AuditOutcome
+  payloadBefore: String
+  payloadRedacted: String
+  prevHash: String
+  rowHash: String
+  targetEntity: String
+  targetEntityId: ID
+  userAgent: String
+  userId: ID
+  userName: String
+  userRoles: String
+}
+
+input AuditEventFilterInput {
+  eventType: String
+  eventTypes: [String!]
+  from: DateTime
+  namespace: String
+  outcome: AuditOutcome
+  outcomes: [AuditOutcome!]
+  search: String
+  targetEntity: String
+  targetEntityId: ID
+  to: DateTime
+  userId: ID
+  userIds: [ID!]
+}
+
+type AuditFacetValue {
+  count: Long!
+  label: String!
+  value: String!
+}
+
+type AuditFacets {
+  actors: [AuditFacetValue!]!
+  eventTypes: [AuditFacetValue!]!
+  outcomes: [AuditFacetValue!]!
+  totalCount: Long!
+}
+
+type AuditLog {
+  action: String!
+  actorEmail: String
+  actorId: ID
+  createdAt: DateTime
+  detail: String
+  id: ID!
+  ip: String
+  outcome: String!
+  target: String
+}
+
+type AuditLogPage {
+  items: [AuditLog!]!
+  total: Int!
+}
+
+enum AuditOperationType {
+  MUTATION
+  QUERY
+  REST
+}
+
+enum AuditOutcome {
+  FAILURE
+  SUCCESS
+}
+
+type AuditPage {
+  events: PagedAuditEvents!
+  facets: AuditFacets!
+}
+
+type AuditQueries {
+  auditEvent(id: ID!): AuditEvent
+  auditEventsByCorrelationId(correlationId: ID!): [AuditEvent!]!
+  auditPage(filter: AuditEventFilterInput, pagination: PaginationInput): AuditPage!
+  verifyAuditChain(namespace: String): AuditChainVerification!
+}
+
 type AuthResult {
   accountId: ID!
   personId: ID!
@@ -252,6 +357,42 @@ input BlogWithPropertiesInput {
   tags: [String!]
   title: String!
   typeId: ID!
+}
+
+type BoardLayout {
+  createdAt: DateTime
+  description: String
+  id: ID!
+  isSystem: Boolean!
+  name: String!
+  placements: [BoardPlacement!]!
+  slug: String!
+  updatedAt: DateTime
+}
+
+input BoardLayoutInput {
+  description: String
+  id: ID
+  name: String!
+  placements: [BoardPlacementInput!]!
+  slug: String!
+}
+
+type BoardLayoutResponse {
+  boardLayout: BoardLayout!
+  message: String!
+}
+
+type BoardPlacement {
+  color: Int!
+  definitionId: ID!
+  square: Int!
+}
+
+input BoardPlacementInput {
+  color: Int!
+  definitionId: ID!
+  square: Int!
 }
 
 """ Represents a storage bucket."""
@@ -609,6 +750,10 @@ type DeactivateAccountResponse {
   message: String!
 }
 
+type DeleteAccountResponse {
+  message: String!
+}
+
 type DeleteAnnotationResponse {
   id: ID!
   message: String!
@@ -677,8 +822,23 @@ type DeletePropertyEntryResponse {
   message: String!
 }
 
+type DeleteResponse {
+  ok: Boolean!
+}
+
 type DeleteRoleResponse {
   id: ID!
+  message: String!
+}
+
+input DeleteSubtitleInput {
+  bucket: String!
+  subtitleKey: String!
+}
+
+""" Response payload for deleteSubtitle."""
+type DeleteSubtitleResponse {
+  key: String!
   message: String!
 }
 
@@ -1014,11 +1174,27 @@ type FatesQueries {
   place(id: ID!): Place
 }
 
+input FetchSubtitleInput {
+  bucket: String!
+  fileId: Int
+  keyPath: String!
+  language: String
+  persist: Boolean
+  source: SubtitleSource!
+  subtitleKey: String
+}
+
+""" Response payload for fetchSubtitle."""
+type FetchSubtitleResponse {
+  subtitleKey: String
+  vtt: String!
+}
+
 """ Represents a file object in a bucket."""
 type File {
   key: String!
   lastModified: String
-  size: Int
+  size: Long
 }
 
 """ Mutations for filestore operations including multipart upload support.
@@ -1036,6 +1212,12 @@ type FilestoreMutations {
   """ Delete a key and propagate: recursively delete the key, all sub-keys and files under it.
   """
   deleteKey(input: BucketKeyInput!): DeleteKeyResponse!
+
+  """ Deletes a subtitle object."""
+  deleteSubtitle(input: DeleteSubtitleInput!): DeleteSubtitleResponse!
+
+  """ Fetches a subtitle and optionally persists it."""
+  fetchSubtitle(input: FetchSubtitleInput!): FetchSubtitleResponse!
 
   """ Returns a presigned GET URL for direct browser download."""
   getPresignedDownloadUrl(input: BucketKeyInput!): GetPresignedDownloadUrlResponse!
@@ -1058,6 +1240,9 @@ type FilestoreMutations {
 
   """ Resumes a paused torrent download."""
   resumeTorrent(jobId: String!): ResumeTorrentResponse!
+
+  """ Searches OpenSubtitles for a video."""
+  searchSubtitles(input: SearchSubtitlesInput!): [SubtitleSearchResult!]!
 }
 
 """ Queries for filestore operations."""
@@ -1079,6 +1264,9 @@ type FilestoreQueries {
 
   """ Searches Prowlarr for torrents matching the query."""
   searchTorrents(query: String!): [TorrentSearchResult!]!
+
+  """ Lists subtitles for a video key."""
+  subtitles(bucket: String!, keyPath: String!): [Subtitle!]!
 
   """ Look up a single torrent download job by id."""
   torrentJob(jobId: String!): TorrentJob
@@ -1154,6 +1342,7 @@ type GaiaMutations {
   createIpWhitelistEntry(input: IpWhitelistEntryInput!): CreateIpWhitelistEntryResponse!
   createRole(description: String, name: String!): CreateRoleResponse!
   deactivateAccount: DeactivateAccountResponse!
+  deleteAccount(id: ID!): DeleteAccountResponse!
   deleteConfiguration(id: ID!): DeleteConfigurationResponse!
   deleteIpWhitelistEntry(id: ID!): DeleteIpWhitelistEntryResponse!
   deletePropertyEntry(entry: String!, name: String!, ownerKey: String!): DeletePropertyEntryResponse!
@@ -1161,15 +1350,18 @@ type GaiaMutations {
   expireTailscaleDevice(id: ID!): ExpireTailscaleDeviceResponse!
   issueApiKey(accountUsername: String!, name: String!): IssueApiKeyResponse!
   login(input: LoginInput!): AuthResult
+  loginWithGoogle(code: String!, redirectUri: String!): AuthResult!
   logout: LogoutResponse!
   register(input: RegisterInput!): AuthResult
   registerPropertySetSchema(input: PropertySetSchemaInput!): RegisterPropertySetSchemaResponse!
   requestAccountReactivation(email: String!, provider: String!): RequestAccountReactivationResponse!
+  requestMagicLink(email: String!): RequestMagicLinkResponse!
   requestPasswordReset(email: String!): RequestPasswordResetResponse!
   resetPassword(newPassword: String!, token: String!): ResetPasswordResponse!
   revokeApiKey(id: ID!): RevokeApiKeyResponse!
   rotateApiKey(id: ID!): RotateApiKeyResponse!
   saveRegistry(input: HubRegistryInput!): SaveRegistryResponse!
+  setAccountPassword(accountId: ID!, newPassword: String!): SetAccountPasswordResponse!
   setAccountPermissions(accountId: ID!, permissions: [String!]!): SetAccountPermissionsResponse!
   setAccountRoles(accountId: ID!, roleNames: [String!]!): SetAccountRolesResponse!
   setProperty(entry: String!, input: SetPropertyInput!, name: String!, ownerKey: String!): SetPropertyResponse!
@@ -1179,6 +1371,7 @@ type GaiaMutations {
   updateConfiguration(id: ID!, input: ConfigurationInput!): UpdateConfigurationResponse!
   updateIpWhitelistEntry(id: ID!, input: IpWhitelistEntryInput!): UpdateIpWhitelistEntryResponse!
   upsertPropertyEntry(entry: String!, input: UpsertPropertyEntryInput!, name: String!, ownerKey: String!): UpsertPropertyEntryResponse!
+  verifyMagicLink(token: String!): AuthResult!
 }
 
 type GaiaQueries {
@@ -1237,6 +1430,92 @@ type GalleryQueries {
   listByRemoteObjects(ids: [String!]!): [GalleryItem]
   locate(id: ID!): GalleryItem
   locateGalleryItems(ids: [ID!]!): [GalleryItem]
+}
+
+type Game {
+  archivedAt: DateTime
+  blackAccountId: ID
+  blackPlayer: GamePlayer
+  blackRatingAfter: Float
+  blackRatingBefore: Float
+  blackRatingDelta: Float
+  boardLayoutId: ID
+  boardLayoutName: String!
+  code: String!
+  createdAt: DateTime!
+  creatorAccountId: ID!
+  finalState: JSON
+  finishedAt: DateTime
+  id: ID!
+  initialState: JSON!
+  moveCount: Int!
+  moves: [GameMove!]!
+  rated: Boolean!
+  result: String
+  startedAt: DateTime
+  status: String!
+  unratedReason: String
+  viewerSeat: String!
+  whiteAccountId: ID
+  whitePlayer: GamePlayer
+  whiteRatingAfter: Float
+  whiteRatingBefore: Float
+  whiteRatingDelta: Float
+  winnerAccountId: ID
+}
+
+input GameArchiveInput {
+  blackAccountId: ID
+  boardLayoutId: ID
+  boardLayoutName: String!
+  code: String!
+  createdAt: DateTime!
+  creatorAccountId: ID!
+  finalState: JSON!
+  finishedAt: DateTime!
+  initialState: JSON!
+  moves: [GameMoveInput!]!
+  rated: Boolean!
+  result: String
+  startedAt: DateTime
+  whiteAccountId: ID
+  winnerAccountId: ID
+}
+
+type GameMove {
+  move: Long!
+  playedAt: DateTime!
+  ply: Int!
+}
+
+input GameMoveInput {
+  move: Long!
+  playedAt: DateTime!
+  ply: Int!
+}
+
+type GamePage {
+  items: [Game!]!
+  pageInfo: PageInfo!
+  record: GameRecord!
+}
+
+type GamePlayer {
+  id: ID!
+  username: String!
+}
+
+type GameRecord {
+  draws: Int!
+  losses: Int!
+  played: Int!
+  wins: Int!
+}
+
+type GameResponse {
+  game: Game!
+  message: String!
+  ratingChanges: [RatingChange!]!
 }
 
 """ Response payload for the getPresignedDownloadUrl mutation."""
@@ -1433,7 +1712,7 @@ type KeyEntry {
   key: String!
   lastModified: String
   name: String
-  size: Int
+  size: Long
 
   """ Present only when this key is an in-progress torrent download."""
   torrent: TorrentDownload
@@ -1489,6 +1768,33 @@ type MarkViewedResponse {
   textId: ID!
 }
 
+type MedusaMutations {
+  archiveGame(input: GameArchiveInput!): GameResponse!
+  deleteBoardLayout(id: ID!): DeleteResponse!
+  deletePiece(id: ID!): DeleteResponse!
+  deletePieceSet(id: ID!): DeleteResponse!
+  saveBoardLayout(input: BoardLayoutInput!): BoardLayoutResponse!
+  savePiece(input: PieceInput!): PieceResponse!
+  savePieceSet(input: PieceSetInput!): PieceSetResponse!
+}
+
+type MedusaQueries {
+  auditLogs(pagination: PaginationInput): AuditLogPage!
+  boardLayout(id: ID!): BoardLayout
+  boardLayoutBySlug(slug: String!): BoardLayout
+  boardLayouts: [BoardLayout!]!
+  game(code: String!): Game
+  leaderboard(limit: Int): [PlayerRating!]!
+  myGames(pagination: PaginationInput): GamePage!
+  myRating: PlayerRating
+  piece(id: ID!): Piece
+  pieceSet(id: ID!): PieceSet
+  pieceSets: [PieceSet!]!
+  pieces(all: Boolean): [Piece!]!
+  playerRatings(ids: [ID!]!): [PlayerRating!]!
+  players(ids: [ID!]!): [GamePlayer!]!
+}
+
 type Mutation {
   blogMutations: BlogMutations!
   checklistMutations: ChecklistMutations!
@@ -1498,6 +1804,7 @@ type Mutation {
   galleryMutations: GalleryMutations!
   hadesMutations: HadesMutations!
   icarusMutations: IcarusMutations!
+  medusaMutations: MedusaMutations!
   questionMutations: QuestionMutations!
 }
 
@@ -1518,6 +1825,11 @@ type PagedAccounts {
 
 type PagedAnswers {
   items: [Answer!]!
+  pageInfo: PageInfo!
+}
+
+type PagedAuditEvents {
+  items: [AuditEvent!]!
   pageInfo: PageInfo!
 }
 
@@ -1624,6 +1936,90 @@ input PersonInput {
   title: String
 }
 
+type Piece {
+  createdAt: DateTime
+  createdBy: ID
+  description: String
+  edgeReset: Boolean!
+  id: ID!
+  isKing: Boolean!
+  isSystem: Boolean!
+  moveStates: JSON
+  name: String!
+  ownerName: String
+  promotionRanks: [Int!]
+  promotionTargets: [ID!]
+  slug: String!
+  sprite: PieceSprite
+  stateTransition: String!
+  updatedAt: DateTime
+}
+
+input PieceInput {
+  description: String
+  edgeReset: Boolean!
+  id: ID
+  isKing: Boolean!
+  moveStates: JSON
+  name: String!
+  promotionRanks: [Int!]
+  promotionTargets: [ID!]
+  slug: String!
+  sprite: PieceSpriteInput!
+  stateTransition: String!
+}
+
+type PieceResponse {
+  message: String!
+  piece: Piece!
+}
+
+type PieceSet {
+  createdAt: DateTime
+  description: String
+  id: ID!
+  isSystem: Boolean!
+  members: [PieceSetMember!]!
+  name: String!
+  startingFen: String!
+  updatedAt: DateTime
+}
+
+input PieceSetInput {
+  description: String
+  id: ID
+  members: [PieceSetMemberInput!]
+  name: String!
+  startingFen: String!
+}
+
+type PieceSetMember {
+  pieceDefinitionId: ID!
+  slot: String!
+}
+
+input PieceSetMemberInput {
+  pieceDefinitionId: ID!
+  slot: String!
+}
+
+type PieceSetResponse {
+  message: String!
+  pieceSet: PieceSet!
+}
+
+type PieceSprite {
+  bodyKey: String!
+  footKey: String!
+  headKey: String!
+}
+
+input PieceSpriteInput {
+  bodyKey: String!
+  footKey: String!
+  headKey: String!
+}
+
 type Place {
   city: String
   country: String
@@ -1642,6 +2038,18 @@ input PlaceInput {
   line2: String
   postalCode: String
   region: String
+}
+
+type PlayerRating {
+  accountId: ID!
+  deviation: Float!
+  lastRatedAt: DateTime
+  peakRating: Float!
+  provisional: Boolean!
+  ratedGames: Int!
+  rating: Float!
+  username: String
+  volatility: Float!
 }
 
 enum PostStatus {
@@ -1727,6 +2135,7 @@ type PutKeyResponse {
 
 type Query {
   _service: _Service!
+  auditQueries: AuditQueries!
   blogQueries: BlogQueries!
   checklistQueries: ChecklistQueries!
   fatesQueries: FatesQueries!
@@ -1735,6 +2144,7 @@ type Query {
   galleryQueries: GalleryQueries!
   hadesQueries: HadesQueries!
   icarusQueries: IcarusQueries!
+  medusaQueries: MedusaQueries!
   questionQueries: QuestionQueries!
   stemPlayerQueries: StemPlayerQueries!
   viewerQueries: ViewerQueries!
@@ -1746,15 +2156,19 @@ type Question {
   createdAt: DateTime!
   explanation: String
   id: ID!
+  options: [String!]
   remoteObject: [String!]!
   stem: String!
+  type: QuestionType!
 }
 
 input QuestionInput {
   answer: String!
   explanation: String
+  options: [String!]
   remoteObject: [String!]
   stem: String!
+  type: QuestionType!
 }
 
 type QuestionMutations {
@@ -1764,9 +2178,24 @@ type QuestionMutations {
 }
 
 type QuestionQueries {
-  listAnswers(pagination: PaginationInput, questionId: ID!): PagedAnswers!
+  listAnswers(pagination: PaginationInput, questionIds: [ID!]!): PagedAnswers!
   listQuestions(pagination: PaginationInput, remoteObject: String): PagedQuestions!
   locateQuestion(id: ID!): Question
+}
+
+enum QuestionType {
+  FILL
+  MCQ
+  SHORT
+}
+
+type RatingChange {
+  accountId: ID!
+  delta: Float!
+  deviationAfter: Float!
+  deviationBefore: Float!
+  ratingAfter: Float!
+  ratingBefore: Float!
 }
 
 """Reader-specific profile for a member."""
@@ -1934,6 +2363,7 @@ input RemoteUserInput {
 
 enum RemoteUserType {
   DISCORD
+  FREE_CHESS
 }
 
 """Result of removing an item from a checklist entry."""
@@ -1974,6 +2404,10 @@ type RenameKeyResponse {
 }
 
 type RequestAccountReactivationResponse {
+  message: String!
+}
+
+type RequestMagicLinkResponse {
   message: String!
 }
 
@@ -2052,6 +2486,17 @@ type SaveRegistryResponse {
 type SaveTemplateResponse {
   message: String!
   template: ChecklistTemplate!
+}
+
+input SearchSubtitlesInput {
+  bucket: String!
+  keyPath: String!
+  language: String
+  query: String
+}
+
+type SetAccountPasswordResponse {
+  message: String!
 }
 
 type SetAccountPermissionsResponse {
@@ -2142,6 +2587,37 @@ type StemPlayerQueries {
 type SubmitAnswerResponse {
   answer: Answer!
   message: String!
+}
+
+""" A subtitle object attached to a video key."""
+type Subtitle {
+  bucket: String!
+  createdAt: String
+  id: ID
+  keyPath: String!
+  language: String!
+  lastUpdatedAt: String
+  openSubtitlesFileId: Int
+  source: SubtitleSource!
+  subtitleKey: String!
+}
+
+""" A subtitle returned by an OpenSubtitles search."""
+type SubtitleSearchResult {
+  downloads: Int
+  fileId: Int
+  hearingImpaired: Boolean
+  label: String!
+  language: String!
+  rating: Float
+  source: SubtitleSource!
+  subtitleKey: String
+}
+
+""" Where a subtitle object came from."""
+enum SubtitleSource {
+  LOCAL
+  OPENSUBTITLES
 }
 
 type Summary {

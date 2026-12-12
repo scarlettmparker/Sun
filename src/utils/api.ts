@@ -6,6 +6,7 @@ import {
   AddRemoteObjectDocument,
   AddRemoteObjectMutation,
   type AddRemoteObjectMutationVariables,
+  type AnswerInput,
   CreateBlogPostDocument,
   BlogPostInput,
   CreateBlogPostMutation,
@@ -22,12 +23,22 @@ import {
   LocateReaderTextsDocument,
   type LocateReaderTextsQuery,
   type LocateReaderTextsQueryVariables,
+  ListAnswersDocument,
+  type ListAnswersQuery,
+  type ListAnswersQueryVariables,
+  ListQuestionsDocument,
+  type ListQuestionsQuery,
+  type ListQuestionsQueryVariables,
   PropertySetDocument,
   type PropertySetQuery,
   type PropertySetQueryVariables,
   RemoveRemoteObjectDocument,
   type RemoveRemoteObjectMutation,
   type RemoveRemoteObjectMutationVariables,
+  SortDirection,
+  SubmitAnswerDocument,
+  type SubmitAnswerMutation,
+  type SubmitAnswerMutationVariables,
   WikipediaSummaryDocument,
   type WikipediaSummaryQuery,
   type WikipediaSummaryQueryVariables,
@@ -138,5 +149,39 @@ export async function fetchPropertySet(ownerKey: string, name: string) {
     },
     undefined,
     { retries: [], timeoutMs: 2000 },
+  );
+}
+
+/**
+ * Lists up to 500 stored questions for a remote object.
+ */
+export async function fetchBlogQuestions(remoteObject: string) {
+  return executeDocument<ListQuestionsQuery, ListQuestionsQueryVariables>(ListQuestionsDocument, {
+    remoteObject,
+    pagination: { page: 0, size: 500 },
+  });
+}
+
+/**
+ * Lists up to 500 attempts for questions, newest first.
+ */
+export async function fetchQuestionAnswers(questionIds: string[]) {
+  return executeDocument<ListAnswersQuery, ListAnswersQueryVariables>(ListAnswersDocument, {
+    questionIds,
+    pagination: {
+      page: 0,
+      size: 500,
+      sorts: [{ field: "createdAt", dir: SortDirection.Desc }],
+    },
+  });
+}
+
+/**
+ * Records an answer attempt.
+ */
+export async function mutateSubmitAnswer(questionId: string, input: AnswerInput) {
+  return executeDocument<SubmitAnswerMutation, SubmitAnswerMutationVariables>(
+    SubmitAnswerDocument,
+    { questionId, input },
   );
 }

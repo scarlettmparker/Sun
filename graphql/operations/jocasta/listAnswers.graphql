@@ -1,0 +1,22 @@
+query listAnswers($questionIds: [ID!]!, $pagination: PaginationInput) {
+  questionQueries {
+    listAnswers(questionIds: $questionIds, pagination: $pagination) {
+      items {
+        id
+        questionId
+        myAnswer
+        correct
+        correctAnswer
+        createdAt
+      }
+      pageInfo {
+        page
+        size
+        totalPages
+        totalCount
+        hasNextPage
+        hasPreviousPage
+      }
+    }
+  }
+}

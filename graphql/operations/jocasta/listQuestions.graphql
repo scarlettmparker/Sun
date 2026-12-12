@@ -1,0 +1,24 @@
+query listQuestions($remoteObject: String, $pagination: PaginationInput) {
+  questionQueries {
+    listQuestions(remoteObject: $remoteObject, pagination: $pagination) {
+      items {
+        id
+        type
+        stem
+        answer
+        explanation
+        options
+        remoteObject
+        createdAt
+      }
+      pageInfo {
+        page
+        size
+        totalPages
+        totalCount
+        hasNextPage
+        hasPreviousPage
+      }
+    }
+  }
+}

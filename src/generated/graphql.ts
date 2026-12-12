@@ -30,6 +30,7 @@ export type Account = {
   personId: Scalars['ID']['output'];
   provider?: Maybe<Scalars['String']['output']>;
   remoteUsers?: Maybe<Array<RemoteUser>>;
+  roles: Array<Scalars['String']['output']>;
   status: AccountStatus;
   updatedAt?: Maybe<Scalars['DateTime']['output']>;
   username: Scalars['String']['output'];
@@ -174,6 +175,139 @@ export type AttachedText = {
   level: Scalars['String']['output'];
   status: Scalars['String']['output'];
   title: Scalars['String']['output'];
+};
+
+export type AuditChainVerification = {
+  __typename?: 'AuditChainVerification';
+  brokenAt?: Maybe<Scalars['DateTime']['output']>;
+  brokenId?: Maybe<Scalars['ID']['output']>;
+  checked: Scalars['Int']['output'];
+  intact: Scalars['Boolean']['output'];
+  keyed: Scalars['Boolean']['output'];
+};
+
+export type AuditEvent = {
+  __typename?: 'AuditEvent';
+  correlationId?: Maybe<Scalars['ID']['output']>;
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  durationMs?: Maybe<Scalars['Long']['output']>;
+  endpoint?: Maybe<Scalars['String']['output']>;
+  errorMessage?: Maybe<Scalars['String']['output']>;
+  eventType?: Maybe<Scalars['String']['output']>;
+  hasEncryptedBeforePayload: Scalars['Boolean']['output'];
+  hasEncryptedPayload: Scalars['Boolean']['output'];
+  httpStatus?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['ID']['output'];
+  ipAddress?: Maybe<Scalars['String']['output']>;
+  namespace?: Maybe<Scalars['String']['output']>;
+  operationName?: Maybe<Scalars['String']['output']>;
+  operationType?: Maybe<AuditOperationType>;
+  outcome?: Maybe<AuditOutcome>;
+  payloadBefore?: Maybe<Scalars['String']['output']>;
+  payloadRedacted?: Maybe<Scalars['String']['output']>;
+  prevHash?: Maybe<Scalars['String']['output']>;
+  rowHash?: Maybe<Scalars['String']['output']>;
+  targetEntity?: Maybe<Scalars['String']['output']>;
+  targetEntityId?: Maybe<Scalars['ID']['output']>;
+  userAgent?: Maybe<Scalars['String']['output']>;
+  userId?: Maybe<Scalars['ID']['output']>;
+  userName?: Maybe<Scalars['String']['output']>;
+  userRoles?: Maybe<Scalars['String']['output']>;
+};
+
+export type AuditEventFilterInput = {
+  eventType?: InputMaybe<Scalars['String']['input']>;
+  eventTypes?: InputMaybe<Array<Scalars['String']['input']>>;
+  from?: InputMaybe<Scalars['DateTime']['input']>;
+  namespace?: InputMaybe<Scalars['String']['input']>;
+  outcome?: InputMaybe<AuditOutcome>;
+  outcomes?: InputMaybe<Array<AuditOutcome>>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  targetEntity?: InputMaybe<Scalars['String']['input']>;
+  targetEntityId?: InputMaybe<Scalars['ID']['input']>;
+  to?: InputMaybe<Scalars['DateTime']['input']>;
+  userId?: InputMaybe<Scalars['ID']['input']>;
+  userIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type AuditFacetValue = {
+  __typename?: 'AuditFacetValue';
+  count: Scalars['Long']['output'];
+  label: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
+
+export type AuditFacets = {
+  __typename?: 'AuditFacets';
+  actors: Array<AuditFacetValue>;
+  eventTypes: Array<AuditFacetValue>;
+  outcomes: Array<AuditFacetValue>;
+  totalCount: Scalars['Long']['output'];
+};
+
+export type AuditLog = {
+  __typename?: 'AuditLog';
+  action: Scalars['String']['output'];
+  actorEmail?: Maybe<Scalars['String']['output']>;
+  actorId?: Maybe<Scalars['ID']['output']>;
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  detail?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  ip?: Maybe<Scalars['String']['output']>;
+  outcome: Scalars['String']['output'];
+  target?: Maybe<Scalars['String']['output']>;
+};
+
+export type AuditLogPage = {
+  __typename?: 'AuditLogPage';
+  items: Array<AuditLog>;
+  total: Scalars['Int']['output'];
+};
+
+export enum AuditOperationType {
+  Mutation = 'MUTATION',
+  Query = 'QUERY',
+  Rest = 'REST'
+}
+
+export enum AuditOutcome {
+  Failure = 'FAILURE',
+  Success = 'SUCCESS'
+}
+
+export type AuditPage = {
+  __typename?: 'AuditPage';
+  events: PagedAuditEvents;
+  facets: AuditFacets;
+};
+
+export type AuditQueries = {
+  __typename?: 'AuditQueries';
+  auditEvent?: Maybe<AuditEvent>;
+  auditEventsByCorrelationId: Array<AuditEvent>;
+  auditPage: AuditPage;
+  verifyAuditChain: AuditChainVerification;
+};
+
+
+export type AuditQueriesAuditEventArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type AuditQueriesAuditEventsByCorrelationIdArgs = {
+  correlationId: Scalars['ID']['input'];
+};
+
+
+export type AuditQueriesAuditPageArgs = {
+  filter?: InputMaybe<AuditEventFilterInput>;
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type AuditQueriesVerifyAuditChainArgs = {
+  namespace?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type AuthResult = {
@@ -356,6 +490,45 @@ export type BlogWithPropertiesInput = {
   tags?: InputMaybe<Array<Scalars['String']['input']>>;
   title: Scalars['String']['input'];
   typeId: Scalars['ID']['input'];
+};
+
+export type BoardLayout = {
+  __typename?: 'BoardLayout';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  isSystem: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  placements: Array<BoardPlacement>;
+  slug: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type BoardLayoutInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name: Scalars['String']['input'];
+  placements: Array<BoardPlacementInput>;
+  slug: Scalars['String']['input'];
+};
+
+export type BoardLayoutResponse = {
+  __typename?: 'BoardLayoutResponse';
+  boardLayout: BoardLayout;
+  message: Scalars['String']['output'];
+};
+
+export type BoardPlacement = {
+  __typename?: 'BoardPlacement';
+  color: Scalars['Int']['output'];
+  definitionId: Scalars['ID']['output'];
+  square: Scalars['Int']['output'];
+};
+
+export type BoardPlacementInput = {
+  color: Scalars['Int']['input'];
+  definitionId: Scalars['ID']['input'];
+  square: Scalars['Int']['input'];
 };
 
 /**  Represents a storage bucket. */
@@ -959,6 +1132,11 @@ export type DeactivateAccountResponse = {
   message: Scalars['String']['output'];
 };
 
+export type DeleteAccountResponse = {
+  __typename?: 'DeleteAccountResponse';
+  message: Scalars['String']['output'];
+};
+
 export type DeleteAnnotationResponse = {
   __typename?: 'DeleteAnnotationResponse';
   id: Scalars['ID']['output'];
@@ -1040,9 +1218,26 @@ export type DeletePropertyEntryResponse = {
   message: Scalars['String']['output'];
 };
 
+export type DeleteResponse = {
+  __typename?: 'DeleteResponse';
+  ok: Scalars['Boolean']['output'];
+};
+
 export type DeleteRoleResponse = {
   __typename?: 'DeleteRoleResponse';
   id: Scalars['ID']['output'];
+  message: Scalars['String']['output'];
+};
+
+export type DeleteSubtitleInput = {
+  bucket: Scalars['String']['input'];
+  subtitleKey: Scalars['String']['input'];
+};
+
+/**  Response payload for deleteSubtitle. */
+export type DeleteSubtitleResponse = {
+  __typename?: 'DeleteSubtitleResponse';
+  key: Scalars['String']['output'];
   message: Scalars['String']['output'];
 };
 
@@ -1408,12 +1603,29 @@ export type FatesQueriesPlaceArgs = {
   id: Scalars['ID']['input'];
 };
 
+export type FetchSubtitleInput = {
+  bucket: Scalars['String']['input'];
+  fileId?: InputMaybe<Scalars['Int']['input']>;
+  keyPath: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  persist?: InputMaybe<Scalars['Boolean']['input']>;
+  source: SubtitleSource;
+  subtitleKey?: InputMaybe<Scalars['String']['input']>;
+};
+
+/**  Response payload for fetchSubtitle. */
+export type FetchSubtitleResponse = {
+  __typename?: 'FetchSubtitleResponse';
+  subtitleKey?: Maybe<Scalars['String']['output']>;
+  vtt: Scalars['String']['output'];
+};
+
 /**  Represents a file object in a bucket. */
 export type File = {
   __typename?: 'File';
   key: Scalars['String']['output'];
   lastModified?: Maybe<Scalars['String']['output']>;
-  size?: Maybe<Scalars['Int']['output']>;
+  size?: Maybe<Scalars['Long']['output']>;
 };
 
 /**  Mutations for filestore operations including multipart upload support. */
@@ -1427,6 +1639,10 @@ export type FilestoreMutations = {
   deleteFile: DeleteFileResponse;
   /**  Delete a key and propagate: recursively delete the key, all sub-keys and files under it. */
   deleteKey: DeleteKeyResponse;
+  /**  Deletes a subtitle object. */
+  deleteSubtitle: DeleteSubtitleResponse;
+  /**  Fetches a subtitle and optionally persists it. */
+  fetchSubtitle: FetchSubtitleResponse;
   /**  Returns a presigned GET URL for direct browser download. */
   getPresignedDownloadUrl: GetPresignedDownloadUrlResponse;
   /**  Returns a presigned PUT URL for direct browser-to-storage upload. */
@@ -1441,6 +1657,8 @@ export type FilestoreMutations = {
   renameKey: RenameKeyResponse;
   /**  Resumes a paused torrent download. */
   resumeTorrent: ResumeTorrentResponse;
+  /**  Searches OpenSubtitles for a video. */
+  searchSubtitles: Array<SubtitleSearchResult>;
 };
 
 
@@ -1465,6 +1683,18 @@ export type FilestoreMutationsDeleteFileArgs = {
 /**  Mutations for filestore operations including multipart upload support. */
 export type FilestoreMutationsDeleteKeyArgs = {
   input: BucketKeyInput;
+};
+
+
+/**  Mutations for filestore operations including multipart upload support. */
+export type FilestoreMutationsDeleteSubtitleArgs = {
+  input: DeleteSubtitleInput;
+};
+
+
+/**  Mutations for filestore operations including multipart upload support. */
+export type FilestoreMutationsFetchSubtitleArgs = {
+  input: FetchSubtitleInput;
 };
 
 
@@ -1509,6 +1739,12 @@ export type FilestoreMutationsResumeTorrentArgs = {
   jobId: Scalars['String']['input'];
 };
 
+
+/**  Mutations for filestore operations including multipart upload support. */
+export type FilestoreMutationsSearchSubtitlesArgs = {
+  input: SearchSubtitlesInput;
+};
+
 /**  Queries for filestore operations. */
 export type FilestoreQueries = {
   __typename?: 'FilestoreQueries';
@@ -1524,6 +1760,8 @@ export type FilestoreQueries = {
   locateImage?: Maybe<KeyDetail>;
   /**  Searches Prowlarr for torrents matching the query. */
   searchTorrents: Array<TorrentSearchResult>;
+  /**  Lists subtitles for a video key. */
+  subtitles: Array<Subtitle>;
   /**  Look up a single torrent download job by id. */
   torrentJob?: Maybe<TorrentJob>;
   /**  List torrent download jobs, optionally filtered by bucket and status. */
@@ -1561,6 +1799,13 @@ export type FilestoreQueriesLocateImageArgs = {
 /**  Queries for filestore operations. */
 export type FilestoreQueriesSearchTorrentsArgs = {
   query: Scalars['String']['input'];
+};
+
+
+/**  Queries for filestore operations. */
+export type FilestoreQueriesSubtitlesArgs = {
+  bucket: Scalars['String']['input'];
+  keyPath: Scalars['String']['input'];
 };
 
 
@@ -1647,6 +1892,7 @@ export type GaiaMutations = {
   createIpWhitelistEntry: CreateIpWhitelistEntryResponse;
   createRole: CreateRoleResponse;
   deactivateAccount: DeactivateAccountResponse;
+  deleteAccount: DeleteAccountResponse;
   deleteConfiguration: DeleteConfigurationResponse;
   deleteIpWhitelistEntry: DeleteIpWhitelistEntryResponse;
   deletePropertyEntry: DeletePropertyEntryResponse;
@@ -1654,15 +1900,18 @@ export type GaiaMutations = {
   expireTailscaleDevice: ExpireTailscaleDeviceResponse;
   issueApiKey: IssueApiKeyResponse;
   login?: Maybe<AuthResult>;
+  loginWithGoogle: AuthResult;
   logout: LogoutResponse;
   register?: Maybe<AuthResult>;
   registerPropertySetSchema: RegisterPropertySetSchemaResponse;
   requestAccountReactivation: RequestAccountReactivationResponse;
+  requestMagicLink: RequestMagicLinkResponse;
   requestPasswordReset: RequestPasswordResetResponse;
   resetPassword: ResetPasswordResponse;
   revokeApiKey: RevokeApiKeyResponse;
   rotateApiKey: RotateApiKeyResponse;
   saveRegistry: SaveRegistryResponse;
+  setAccountPassword: SetAccountPasswordResponse;
   setAccountPermissions: SetAccountPermissionsResponse;
   setAccountRoles: SetAccountRolesResponse;
   setProperty: SetPropertyResponse;
@@ -1672,6 +1921,7 @@ export type GaiaMutations = {
   updateConfiguration: UpdateConfigurationResponse;
   updateIpWhitelistEntry: UpdateIpWhitelistEntryResponse;
   upsertPropertyEntry: UpsertPropertyEntryResponse;
+  verifyMagicLink: AuthResult;
 };
 
 
@@ -1704,6 +1954,11 @@ export type GaiaMutationsCreateIpWhitelistEntryArgs = {
 export type GaiaMutationsCreateRoleArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+};
+
+
+export type GaiaMutationsDeleteAccountArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1745,6 +2000,12 @@ export type GaiaMutationsLoginArgs = {
 };
 
 
+export type GaiaMutationsLoginWithGoogleArgs = {
+  code: Scalars['String']['input'];
+  redirectUri: Scalars['String']['input'];
+};
+
+
 export type GaiaMutationsRegisterArgs = {
   input: RegisterInput;
 };
@@ -1758,6 +2019,11 @@ export type GaiaMutationsRegisterPropertySetSchemaArgs = {
 export type GaiaMutationsRequestAccountReactivationArgs = {
   email: Scalars['String']['input'];
   provider: Scalars['String']['input'];
+};
+
+
+export type GaiaMutationsRequestMagicLinkArgs = {
+  email: Scalars['String']['input'];
 };
 
 
@@ -1784,6 +2050,12 @@ export type GaiaMutationsRotateApiKeyArgs = {
 
 export type GaiaMutationsSaveRegistryArgs = {
   input: HubRegistryInput;
+};
+
+
+export type GaiaMutationsSetAccountPasswordArgs = {
+  accountId: Scalars['ID']['input'];
+  newPassword: Scalars['String']['input'];
 };
 
 
@@ -1840,6 +2112,11 @@ export type GaiaMutationsUpsertPropertyEntryArgs = {
   input: UpsertPropertyEntryInput;
   name: Scalars['String']['input'];
   ownerKey: Scalars['String']['input'];
+};
+
+
+export type GaiaMutationsVerifyMagicLinkArgs = {
+  token: Scalars['String']['input'];
 };
 
 export type GaiaQueries = {
@@ -2000,6 +2277,98 @@ export type GalleryQueriesLocateArgs = {
 
 export type GalleryQueriesLocateGalleryItemsArgs = {
   ids: Array<Scalars['ID']['input']>;
+};
+
+export type Game = {
+  __typename?: 'Game';
+  archivedAt?: Maybe<Scalars['DateTime']['output']>;
+  blackAccountId?: Maybe<Scalars['ID']['output']>;
+  blackPlayer?: Maybe<GamePlayer>;
+  blackRatingAfter?: Maybe<Scalars['Float']['output']>;
+  blackRatingBefore?: Maybe<Scalars['Float']['output']>;
+  blackRatingDelta?: Maybe<Scalars['Float']['output']>;
+  boardLayoutId?: Maybe<Scalars['ID']['output']>;
+  boardLayoutName: Scalars['String']['output'];
+  code: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  creatorAccountId: Scalars['ID']['output'];
+  finalState?: Maybe<Scalars['JSON']['output']>;
+  finishedAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  initialState: Scalars['JSON']['output'];
+  moveCount: Scalars['Int']['output'];
+  moves: Array<GameMove>;
+  rated: Scalars['Boolean']['output'];
+  result?: Maybe<Scalars['String']['output']>;
+  startedAt?: Maybe<Scalars['DateTime']['output']>;
+  status: Scalars['String']['output'];
+  unratedReason?: Maybe<Scalars['String']['output']>;
+  viewerSeat: Scalars['String']['output'];
+  whiteAccountId?: Maybe<Scalars['ID']['output']>;
+  whitePlayer?: Maybe<GamePlayer>;
+  whiteRatingAfter?: Maybe<Scalars['Float']['output']>;
+  whiteRatingBefore?: Maybe<Scalars['Float']['output']>;
+  whiteRatingDelta?: Maybe<Scalars['Float']['output']>;
+  winnerAccountId?: Maybe<Scalars['ID']['output']>;
+};
+
+export type GameArchiveInput = {
+  blackAccountId?: InputMaybe<Scalars['ID']['input']>;
+  boardLayoutId?: InputMaybe<Scalars['ID']['input']>;
+  boardLayoutName: Scalars['String']['input'];
+  code: Scalars['String']['input'];
+  createdAt: Scalars['DateTime']['input'];
+  creatorAccountId: Scalars['ID']['input'];
+  finalState: Scalars['JSON']['input'];
+  finishedAt: Scalars['DateTime']['input'];
+  initialState: Scalars['JSON']['input'];
+  moves: Array<GameMoveInput>;
+  rated: Scalars['Boolean']['input'];
+  result?: InputMaybe<Scalars['String']['input']>;
+  startedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  whiteAccountId?: InputMaybe<Scalars['ID']['input']>;
+  winnerAccountId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type GameMove = {
+  __typename?: 'GameMove';
+  move: Scalars['Long']['output'];
+  playedAt: Scalars['DateTime']['output'];
+  ply: Scalars['Int']['output'];
+};
+
+export type GameMoveInput = {
+  move: Scalars['Long']['input'];
+  playedAt: Scalars['DateTime']['input'];
+  ply: Scalars['Int']['input'];
+};
+
+export type GamePage = {
+  __typename?: 'GamePage';
+  items: Array<Game>;
+  pageInfo: PageInfo;
+  record: GameRecord;
+};
+
+export type GamePlayer = {
+  __typename?: 'GamePlayer';
+  id: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type GameRecord = {
+  __typename?: 'GameRecord';
+  draws: Scalars['Int']['output'];
+  losses: Scalars['Int']['output'];
+  played: Scalars['Int']['output'];
+  wins: Scalars['Int']['output'];
+};
+
+export type GameResponse = {
+  __typename?: 'GameResponse';
+  game: Game;
+  message: Scalars['String']['output'];
+  ratingChanges: Array<RatingChange>;
 };
 
 /**  Response payload for the getPresignedDownloadUrl mutation. */
@@ -2510,7 +2879,7 @@ export type KeyEntry = {
   key: Scalars['String']['output'];
   lastModified?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
-  size?: Maybe<Scalars['Int']['output']>;
+  size?: Maybe<Scalars['Long']['output']>;
   /**  Present only when this key is an in-progress torrent download. */
   torrent?: Maybe<TorrentDownload>;
 };
@@ -2568,6 +2937,125 @@ export type MarkViewedResponse = {
   textId: Scalars['ID']['output'];
 };
 
+export type MedusaMutations = {
+  __typename?: 'MedusaMutations';
+  archiveGame: GameResponse;
+  deleteBoardLayout: DeleteResponse;
+  deletePiece: DeleteResponse;
+  deletePieceSet: DeleteResponse;
+  saveBoardLayout: BoardLayoutResponse;
+  savePiece: PieceResponse;
+  savePieceSet: PieceSetResponse;
+};
+
+
+export type MedusaMutationsArchiveGameArgs = {
+  input: GameArchiveInput;
+};
+
+
+export type MedusaMutationsDeleteBoardLayoutArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaMutationsDeletePieceArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaMutationsDeletePieceSetArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaMutationsSaveBoardLayoutArgs = {
+  input: BoardLayoutInput;
+};
+
+
+export type MedusaMutationsSavePieceArgs = {
+  input: PieceInput;
+};
+
+
+export type MedusaMutationsSavePieceSetArgs = {
+  input: PieceSetInput;
+};
+
+export type MedusaQueries = {
+  __typename?: 'MedusaQueries';
+  auditLogs: AuditLogPage;
+  boardLayout?: Maybe<BoardLayout>;
+  boardLayoutBySlug?: Maybe<BoardLayout>;
+  boardLayouts: Array<BoardLayout>;
+  game?: Maybe<Game>;
+  leaderboard: Array<PlayerRating>;
+  myGames: GamePage;
+  myRating?: Maybe<PlayerRating>;
+  piece?: Maybe<Piece>;
+  pieceSet?: Maybe<PieceSet>;
+  pieceSets: Array<PieceSet>;
+  pieces: Array<Piece>;
+  playerRatings: Array<PlayerRating>;
+  players: Array<GamePlayer>;
+};
+
+
+export type MedusaQueriesAuditLogsArgs = {
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type MedusaQueriesBoardLayoutArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaQueriesBoardLayoutBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type MedusaQueriesGameArgs = {
+  code: Scalars['String']['input'];
+};
+
+
+export type MedusaQueriesLeaderboardArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MedusaQueriesMyGamesArgs = {
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type MedusaQueriesPieceArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaQueriesPieceSetArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MedusaQueriesPiecesArgs = {
+  all?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MedusaQueriesPlayerRatingsArgs = {
+  ids: Array<Scalars['ID']['input']>;
+};
+
+
+export type MedusaQueriesPlayersArgs = {
+  ids: Array<Scalars['ID']['input']>;
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   blogMutations: BlogMutations;
@@ -2578,6 +3066,7 @@ export type Mutation = {
   galleryMutations: GalleryMutations;
   hadesMutations: HadesMutations;
   icarusMutations: IcarusMutations;
+  medusaMutations: MedusaMutations;
   questionMutations: QuestionMutations;
 };
 
@@ -2601,6 +3090,12 @@ export type PagedAccounts = {
 export type PagedAnswers = {
   __typename?: 'PagedAnswers';
   items: Array<Answer>;
+  pageInfo: PageInfo;
+};
+
+export type PagedAuditEvents = {
+  __typename?: 'PagedAuditEvents';
+  items: Array<AuditEvent>;
   pageInfo: PageInfo;
 };
 
@@ -2721,6 +3216,96 @@ export type PersonInput = {
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type Piece = {
+  __typename?: 'Piece';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  createdBy?: Maybe<Scalars['ID']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  edgeReset: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  isKing: Scalars['Boolean']['output'];
+  isSystem: Scalars['Boolean']['output'];
+  moveStates?: Maybe<Scalars['JSON']['output']>;
+  name: Scalars['String']['output'];
+  ownerName?: Maybe<Scalars['String']['output']>;
+  promotionRanks?: Maybe<Array<Scalars['Int']['output']>>;
+  promotionTargets?: Maybe<Array<Scalars['ID']['output']>>;
+  slug: Scalars['String']['output'];
+  sprite?: Maybe<PieceSprite>;
+  stateTransition: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type PieceInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  edgeReset: Scalars['Boolean']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isKing: Scalars['Boolean']['input'];
+  moveStates?: InputMaybe<Scalars['JSON']['input']>;
+  name: Scalars['String']['input'];
+  promotionRanks?: InputMaybe<Array<Scalars['Int']['input']>>;
+  promotionTargets?: InputMaybe<Array<Scalars['ID']['input']>>;
+  slug: Scalars['String']['input'];
+  sprite: PieceSpriteInput;
+  stateTransition: Scalars['String']['input'];
+};
+
+export type PieceResponse = {
+  __typename?: 'PieceResponse';
+  message: Scalars['String']['output'];
+  piece: Piece;
+};
+
+export type PieceSet = {
+  __typename?: 'PieceSet';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  isSystem: Scalars['Boolean']['output'];
+  members: Array<PieceSetMember>;
+  name: Scalars['String']['output'];
+  startingFen: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type PieceSetInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  members?: InputMaybe<Array<PieceSetMemberInput>>;
+  name: Scalars['String']['input'];
+  startingFen: Scalars['String']['input'];
+};
+
+export type PieceSetMember = {
+  __typename?: 'PieceSetMember';
+  pieceDefinitionId: Scalars['ID']['output'];
+  slot: Scalars['String']['output'];
+};
+
+export type PieceSetMemberInput = {
+  pieceDefinitionId: Scalars['ID']['input'];
+  slot: Scalars['String']['input'];
+};
+
+export type PieceSetResponse = {
+  __typename?: 'PieceSetResponse';
+  message: Scalars['String']['output'];
+  pieceSet: PieceSet;
+};
+
+export type PieceSprite = {
+  __typename?: 'PieceSprite';
+  bodyKey: Scalars['String']['output'];
+  footKey: Scalars['String']['output'];
+  headKey: Scalars['String']['output'];
+};
+
+export type PieceSpriteInput = {
+  bodyKey: Scalars['String']['input'];
+  footKey: Scalars['String']['input'];
+  headKey: Scalars['String']['input'];
+};
+
 export type Place = {
   __typename?: 'Place';
   city?: Maybe<Scalars['String']['output']>;
@@ -2740,6 +3325,19 @@ export type PlaceInput = {
   line2?: InputMaybe<Scalars['String']['input']>;
   postalCode?: InputMaybe<Scalars['String']['input']>;
   region?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type PlayerRating = {
+  __typename?: 'PlayerRating';
+  accountId: Scalars['ID']['output'];
+  deviation: Scalars['Float']['output'];
+  lastRatedAt?: Maybe<Scalars['DateTime']['output']>;
+  peakRating: Scalars['Float']['output'];
+  provisional: Scalars['Boolean']['output'];
+  ratedGames: Scalars['Int']['output'];
+  rating: Scalars['Float']['output'];
+  username?: Maybe<Scalars['String']['output']>;
+  volatility: Scalars['Float']['output'];
 };
 
 export enum PostStatus {
@@ -2830,6 +3428,7 @@ export type PutKeyResponse = {
 export type Query = {
   __typename?: 'Query';
   _service: _Service;
+  auditQueries: AuditQueries;
   blogQueries: BlogQueries;
   checklistQueries: ChecklistQueries;
   fatesQueries: FatesQueries;
@@ -2838,6 +3437,7 @@ export type Query = {
   galleryQueries: GalleryQueries;
   hadesQueries: HadesQueries;
   icarusQueries: IcarusQueries;
+  medusaQueries: MedusaQueries;
   questionQueries: QuestionQueries;
   stemPlayerQueries: StemPlayerQueries;
   viewerQueries: ViewerQueries;
@@ -2850,15 +3450,19 @@ export type Question = {
   createdAt: Scalars['DateTime']['output'];
   explanation?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  options?: Maybe<Array<Scalars['String']['output']>>;
   remoteObject: Array<Scalars['String']['output']>;
   stem: Scalars['String']['output'];
+  type: QuestionType;
 };
 
 export type QuestionInput = {
   answer: Scalars['String']['input'];
   explanation?: InputMaybe<Scalars['String']['input']>;
+  options?: InputMaybe<Array<Scalars['String']['input']>>;
   remoteObject?: InputMaybe<Array<Scalars['String']['input']>>;
   stem: Scalars['String']['input'];
+  type: QuestionType;
 };
 
 export type QuestionMutations = {
@@ -2895,7 +3499,7 @@ export type QuestionQueries = {
 
 export type QuestionQueriesListAnswersArgs = {
   pagination?: InputMaybe<PaginationInput>;
-  questionId: Scalars['ID']['input'];
+  questionIds: Array<Scalars['ID']['input']>;
 };
 
 
@@ -2907,6 +3511,22 @@ export type QuestionQueriesListQuestionsArgs = {
 
 export type QuestionQueriesLocateQuestionArgs = {
   id: Scalars['ID']['input'];
+};
+
+export enum QuestionType {
+  Fill = 'FILL',
+  Mcq = 'MCQ',
+  Short = 'SHORT'
+}
+
+export type RatingChange = {
+  __typename?: 'RatingChange';
+  accountId: Scalars['ID']['output'];
+  delta: Scalars['Float']['output'];
+  deviationAfter: Scalars['Float']['output'];
+  deviationBefore: Scalars['Float']['output'];
+  ratingAfter: Scalars['Float']['output'];
+  ratingBefore: Scalars['Float']['output'];
 };
 
 /** Reader-specific profile for a member. */
@@ -3085,7 +3705,8 @@ export type RemoteUserInput = {
 };
 
 export enum RemoteUserType {
-  Discord = 'DISCORD'
+  Discord = 'DISCORD',
+  FreeChess = 'FREE_CHESS'
 }
 
 /** Result of removing an item from a checklist entry. */
@@ -3132,6 +3753,11 @@ export type RenameKeyResponse = {
 
 export type RequestAccountReactivationResponse = {
   __typename?: 'RequestAccountReactivationResponse';
+  message: Scalars['String']['output'];
+};
+
+export type RequestMagicLinkResponse = {
+  __typename?: 'RequestMagicLinkResponse';
   message: Scalars['String']['output'];
 };
 
@@ -3224,6 +3850,18 @@ export type SaveTemplateResponse = {
   __typename?: 'SaveTemplateResponse';
   message: Scalars['String']['output'];
   template: ChecklistTemplate;
+};
+
+export type SearchSubtitlesInput = {
+  bucket: Scalars['String']['input'];
+  keyPath: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SetAccountPasswordResponse = {
+  __typename?: 'SetAccountPasswordResponse';
+  message: Scalars['String']['output'];
 };
 
 export type SetAccountPermissionsResponse = {
@@ -3330,6 +3968,39 @@ export type SubmitAnswerResponse = {
   answer: Answer;
   message: Scalars['String']['output'];
 };
+
+/**  A subtitle object attached to a video key. */
+export type Subtitle = {
+  __typename?: 'Subtitle';
+  bucket: Scalars['String']['output'];
+  createdAt?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  keyPath: Scalars['String']['output'];
+  language: Scalars['String']['output'];
+  lastUpdatedAt?: Maybe<Scalars['String']['output']>;
+  openSubtitlesFileId?: Maybe<Scalars['Int']['output']>;
+  source: SubtitleSource;
+  subtitleKey: Scalars['String']['output'];
+};
+
+/**  A subtitle returned by an OpenSubtitles search. */
+export type SubtitleSearchResult = {
+  __typename?: 'SubtitleSearchResult';
+  downloads?: Maybe<Scalars['Int']['output']>;
+  fileId?: Maybe<Scalars['Int']['output']>;
+  hearingImpaired?: Maybe<Scalars['Boolean']['output']>;
+  label: Scalars['String']['output'];
+  language: Scalars['String']['output'];
+  rating?: Maybe<Scalars['Float']['output']>;
+  source: SubtitleSource;
+  subtitleKey?: Maybe<Scalars['String']['output']>;
+};
+
+/**  Where a subtitle object came from. */
+export enum SubtitleSource {
+  Local = 'LOCAL',
+  Opensubtitles = 'OPENSUBTITLES'
+}
 
 export type Summary = {
   __typename?: 'Summary';
@@ -3776,6 +4447,30 @@ export type SaveRegistryMutationVariables = Exact<{
 
 export type SaveRegistryMutation = { __typename?: 'Mutation', gaiaMutations: { __typename?: 'GaiaMutations', saveRegistry: { __typename?: 'SaveRegistryResponse', message: string, registry: { __typename?: 'HubRegistry', mode: HubMode, apps: Array<{ __typename?: 'HubApp', key: string, name: string, dir: string, devPort: number, prodPort: number, url: string, description: string, enabled: boolean, self: boolean }> } } } };
 
+export type ListAnswersQueryVariables = Exact<{
+  questionIds: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
+  pagination?: InputMaybe<PaginationInput>;
+}>;
+
+
+export type ListAnswersQuery = { __typename?: 'Query', questionQueries: { __typename?: 'QuestionQueries', listAnswers: { __typename?: 'PagedAnswers', items: Array<{ __typename?: 'Answer', id: string, questionId: string, myAnswer: string, correct: boolean, correctAnswer: string, createdAt: any }>, pageInfo: { __typename?: 'PageInfo', page: number, size: number, totalPages: number, totalCount: number, hasNextPage: boolean, hasPreviousPage: boolean } } } };
+
+export type ListQuestionsQueryVariables = Exact<{
+  remoteObject?: InputMaybe<Scalars['String']['input']>;
+  pagination?: InputMaybe<PaginationInput>;
+}>;
+
+
+export type ListQuestionsQuery = { __typename?: 'Query', questionQueries: { __typename?: 'QuestionQueries', listQuestions: { __typename?: 'PagedQuestions', items: Array<{ __typename?: 'Question', id: string, type: QuestionType, stem: string, answer: string, explanation?: string | null, options?: Array<string> | null, remoteObject: Array<string>, createdAt: any }>, pageInfo: { __typename?: 'PageInfo', page: number, size: number, totalPages: number, totalCount: number, hasNextPage: boolean, hasPreviousPage: boolean } } } };
+
+export type SubmitAnswerMutationVariables = Exact<{
+  questionId: Scalars['ID']['input'];
+  input: AnswerInput;
+}>;
+
+
+export type SubmitAnswerMutation = { __typename?: 'Mutation', questionMutations: { __typename?: 'QuestionMutations', submitAnswer: { __typename?: 'SubmitAnswerResponse', message: string, answer: { __typename?: 'Answer', id: string, questionId: string, myAnswer: string, correct: boolean, correctAnswer: string, createdAt: any } } } };
+
 export type ListSongsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3848,6 +4543,9 @@ export const HadesTextsDocument = {"kind":"Document","definitions":[{"kind":"Ope
 export const LocateReaderTextsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"locateReaderTexts"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hadesQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"locateReaderTexts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"language"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"status"}}]}}]}}]}}]} as unknown as DocumentNode<LocateReaderTextsQuery, LocateReaderTextsQueryVariables>;
 export const HubRegistryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"hubRegistry"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"gaiaQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hubRegistry"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"mode"}},{"kind":"Field","name":{"kind":"Name","value":"apps"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"dir"}},{"kind":"Field","name":{"kind":"Name","value":"devPort"}},{"kind":"Field","name":{"kind":"Name","value":"prodPort"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"enabled"}},{"kind":"Field","name":{"kind":"Name","value":"self"}}]}}]}}]}}]}}]} as unknown as DocumentNode<HubRegistryQuery, HubRegistryQueryVariables>;
 export const SaveRegistryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"saveRegistry"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"HubRegistryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"gaiaMutations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"saveRegistry"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"registry"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"mode"}},{"kind":"Field","name":{"kind":"Name","value":"apps"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"dir"}},{"kind":"Field","name":{"kind":"Name","value":"devPort"}},{"kind":"Field","name":{"kind":"Name","value":"prodPort"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"enabled"}},{"kind":"Field","name":{"kind":"Name","value":"self"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<SaveRegistryMutation, SaveRegistryMutationVariables>;
+export const ListAnswersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listAnswers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"questionIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"PaginationInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listAnswers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"questionIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"questionIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"pagination"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"myAnswer"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswer"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"totalCount"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"hasPreviousPage"}}]}}]}}]}}]}}]} as unknown as DocumentNode<ListAnswersQuery, ListAnswersQueryVariables>;
+export const ListQuestionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listQuestions"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"remoteObject"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"PaginationInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listQuestions"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"remoteObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"remoteObject"}}},{"kind":"Argument","name":{"kind":"Name","value":"pagination"},"value":{"kind":"Variable","name":{"kind":"Name","value":"pagination"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"stem"}},{"kind":"Field","name":{"kind":"Name","value":"answer"}},{"kind":"Field","name":{"kind":"Name","value":"explanation"}},{"kind":"Field","name":{"kind":"Name","value":"options"}},{"kind":"Field","name":{"kind":"Name","value":"remoteObject"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"totalCount"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"hasPreviousPage"}}]}}]}}]}}]}}]} as unknown as DocumentNode<ListQuestionsQuery, ListQuestionsQueryVariables>;
+export const SubmitAnswerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"submitAnswer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"questionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AnswerInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionMutations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"submitAnswer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"questionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"questionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}},{"kind":"Field","name":{"kind":"Name","value":"answer"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"myAnswer"}},{"kind":"Field","name":{"kind":"Name","value":"correct"}},{"kind":"Field","name":{"kind":"Name","value":"correctAnswer"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]}}]}}]} as unknown as DocumentNode<SubmitAnswerMutation, SubmitAnswerMutationVariables>;
 export const ListSongsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listSongs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"stemPlayerQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"list"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]}}]} as unknown as DocumentNode<ListSongsQuery, ListSongsQueryVariables>;
 export const LocateSongDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"locateSong"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"stemPlayerQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"locate"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"path"}},{"kind":"Field","name":{"kind":"Name","value":"stems"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"path"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]}}]}}]} as unknown as DocumentNode<LocateSongQuery, LocateSongQueryVariables>;
 export const WikipediaPageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"wikipediaPage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"wikiQueries"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"wikipediaPage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}}]}]}}]}}]} as unknown as DocumentNode<WikipediaPageQuery, WikipediaPageQueryVariables>;

@@ -1,0 +1,15 @@
+mutation submitAnswer($questionId: ID!, $input: AnswerInput!) {
+  questionMutations {
+    submitAnswer(questionId: $questionId, input: $input) {
+      message
+      answer {
+        id
+        questionId
+        myAnswer
+        correct
+        correctAnswer
+        createdAt
+      }
+    }
+  }
+}
