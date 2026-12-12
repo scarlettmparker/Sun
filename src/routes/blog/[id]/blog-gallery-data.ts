@@ -4,6 +4,7 @@ import {
   ListGalleryItemsByRemoteObjectsDocument,
   type ListGalleryItemsByRemoteObjectsQuery,
 } from "~/generated/graphql";
+import { postRemoteObject } from "~/utils/remote-object";
 
 /**
  * Loads gallery items by remoteObject ids, merging both directions.
@@ -24,7 +25,7 @@ defineLoader({
       }
     }
     const postId = typeof rawPostId === "string" ? rawPostId : null;
-    const inverseIds = postId ? [`briareus:post:${postId}`] : [];
+    const inverseIds = postId ? [postRemoteObject(postId)] : [];
     const allIds = [...ids, ...inverseIds];
     if (!allIds.length) {
       return {
