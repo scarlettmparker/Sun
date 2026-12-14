@@ -52,7 +52,10 @@ const TopNavBar = () => {
           return link;
         }
         return (
-          <Suspense key={item.href} fallback={<Skeleton style={{ width: "5rem", height: "2rem" }} />}>
+          <Suspense
+            key={item.href}
+            fallback={<Skeleton style={{ width: "5rem", height: "2rem" }} />}
+          >
             <RoleCheck roles={[item.role]}>{link}</RoleCheck>
           </Suspense>
         );
