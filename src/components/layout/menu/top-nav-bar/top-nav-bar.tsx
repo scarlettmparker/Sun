@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useTranslation } from "@sun/i18n";
-import { Button } from "@sun/components";
+import { Button, Skeleton } from "@sun/components";
 import { RoleCheck } from "@sun/ssr/react";
 import { cn } from "~/utils/cn";
 import { useNavPortal } from "./nav-portal-context";
@@ -52,7 +52,7 @@ const TopNavBar = () => {
           return link;
         }
         return (
-          <Suspense key={item.href} fallback={null}>
+          <Suspense key={item.href} fallback={<Skeleton style={{ width: "5rem", height: "2rem" }} />}>
             <RoleCheck roles={[item.role]}>{link}</RoleCheck>
           </Suspense>
         );

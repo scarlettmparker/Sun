@@ -1,6 +1,6 @@
 import { Suspense, useState, useTransition } from "react";
 import { useTranslation } from "@sun/i18n";
-import { Card, CardBody, CardHeader, CardTitle, SearchBar } from "@sun/components";
+import { Card, CardBody, CardHeader, CardTitle, SearchBar, Skeleton } from "@sun/components";
 import AttachTextPickerItems from "~/components/blog/attach-text-picker-items";
 import AttachTextPickerPagination from "~/components/blog/attach-text-picker-pagination";
 import styles from "./attach-text-picker.module.css";
@@ -57,7 +57,7 @@ const AttachTextPicker = (props: AttachTextPickerProps) => {
           </div>
         </CardBody>
       </Card>
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton style={{ width: "100%", height: "2rem" }} />}>
         <AttachTextPickerPagination query={query} page={page} onPageChange={handlePageChange} />
       </Suspense>
     </>

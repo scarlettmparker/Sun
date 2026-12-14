@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import KnowledgeChildren from "~/components/knowledge/knowledge-children";
 import { KnowledgeChildrenSkeleton } from "~/components/knowledge/knowledge-children/skeletons";
 import AttachedTexts from "~/components/knowledge/attached-texts";
+import { AttachedTextsSkeleton } from "~/components/knowledge/attached-texts/skeletons";
 import RelatedPosts from "~/components/knowledge/related-posts";
 import { RelatedPostsSkeleton } from "~/components/knowledge/related-posts/skeletons";
 import RelatedGallery from "~/components/knowledge/related-gallery";
@@ -31,7 +32,7 @@ const KnowledgeGraph = (props: KnowledgeGraphProps) => {
       <Suspense fallback={<KnowledgeChildrenSkeleton />}>
         <KnowledgeChildren postId={post.id} />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<AttachedTextsSkeleton />}>
         <AttachedTexts attachedTexts={post.attachedTexts ?? []} />
       </Suspense>
       <Suspense fallback={<RelatedGallerySkeleton />}>

@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
   Form,
   SeededAvatar,
+  Skeleton,
 } from "@sun/components";
 import { CsrfField } from "@sun/ssr/react";
 import type { MeQuery } from "~/generated/graphql";
@@ -35,7 +36,7 @@ const UserMenu = () => {
 
   return (
     <div className={styles.menu}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton style={{ width: "32px", height: "32px" }} />}>
         <UserMenuContent />
       </Suspense>
     </div>

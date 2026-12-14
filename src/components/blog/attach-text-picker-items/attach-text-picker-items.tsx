@@ -2,7 +2,7 @@ import { Suspense, useTransition } from "react";
 import { useTranslation } from "@sun/i18n";
 import { usePageData } from "@sun/ssr/react";
 import { makeCacheKey, revalidatePageData } from "@sun/ssr";
-import { Button } from "@sun/components";
+import { Button, Skeleton } from "@sun/components";
 import { PlusOutline } from "preact-heroicons";
 import { attachRemoteObject } from "~/server/actions/blog-post";
 import type { HadesTextsQuery } from "~/generated/graphql";
@@ -72,7 +72,7 @@ const AttachTextPickerItems = (props: AttachTextPickerItemsProps) => {
         }
         return (
           <div key={item.id} className={styles.row}>
-            <Suspense fallback={null}>
+            <Suspense fallback={<Skeleton style={{ width: "2.25rem", height: "1.25rem" }} />}>
               <AttachTextLevelBadge level={item.level} />
             </Suspense>
             <a

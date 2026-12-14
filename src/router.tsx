@@ -1,10 +1,12 @@
 import { RouteObject, useRoutes } from "react-router-dom";
 import { Suspense } from "react";
+import { Skeleton } from "@sun/components";
 import { preloadableLazy as lazy } from "@sun/ssr";
 import type { RouteMeta } from "@sun/ssr/server";
 import BlogSkeleton from "./_components/blog/skeleton/blog-skeleton";
 import { BlogDetailSkeleton } from "./components/blog/blog-detail/skeletons";
 import { BlogListSkeleton } from "./components/blog/skeletons";
+import { CreateBlogSkeleton } from "./_components/blog/create/skeletons";
 import ProfileSkeleton from "./routes/profile/skeletons";
 import HomeSkeleton from "./components/home/skeletons/home-skeleton";
 import LoginSkeleton from "./routes/login/skeletons/login-skeleton";
@@ -100,7 +102,7 @@ export const routes: RouteObject[] = [
       {
         path: "create",
         element: (
-          <Suspense fallback={null}>
+          <Suspense fallback={<CreateBlogSkeleton />}>
             <CreateBlogPostPage />
           </Suspense>
         ),
@@ -148,7 +150,7 @@ export const routes: RouteObject[] = [
   {
     path: "status",
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton style={{ width: "100%", height: "50vh" }} />}>
         <StatusPage />
       </Suspense>
     ),
