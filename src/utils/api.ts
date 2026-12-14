@@ -23,9 +23,9 @@ import {
   LocateReaderTextsDocument,
   type LocateReaderTextsQuery,
   type LocateReaderTextsQueryVariables,
-  ListAnswersDocument,
-  type ListAnswersQuery,
-  type ListAnswersQueryVariables,
+  ListAnswersByRemoteObjectDocument,
+  type ListAnswersByRemoteObjectQuery,
+  type ListAnswersByRemoteObjectQueryVariables,
   ListQuestionsDocument,
   type ListQuestionsQuery,
   type ListQuestionsQueryVariables,
@@ -163,17 +163,20 @@ export async function fetchBlogQuestions(remoteObject: string) {
 }
 
 /**
- * Lists up to 500 attempts for questions, newest first.
+ * Lists up to 500 attempts for questions linked to a remote object, newest first.
  */
-export async function fetchQuestionAnswers(questionIds: string[]) {
-  return executeDocument<ListAnswersQuery, ListAnswersQueryVariables>(ListAnswersDocument, {
-    questionIds,
-    pagination: {
-      page: 0,
-      size: 500,
-      sorts: [{ field: "createdAt", dir: SortDirection.Desc }],
+export async function fetchQuestionAnswers(remoteObject: string) {
+  return executeDocument<ListAnswersByRemoteObjectQuery, ListAnswersByRemoteObjectQueryVariables>(
+    ListAnswersByRemoteObjectDocument,
+    {
+      remoteObject,
+      pagination: {
+        page: 0,
+        size: 500,
+        sorts: [{ field: "createdAt", dir: SortDirection.Desc }],
+      },
     },
-  });
+  );
 }
 
 /**

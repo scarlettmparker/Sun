@@ -1,6 +1,6 @@
-query listAnswers($questionIds: [ID!]!, $pagination: PaginationInput) {
+query listAnswersByRemoteObject($remoteObject: String!, $pagination: PaginationInput) {
   questionQueries {
-    listAnswers(questionIds: $questionIds, pagination: $pagination) {
+    listAnswersByRemoteObject(remoteObject: $remoteObject, pagination: $pagination) {
       items {
         id
         questionId

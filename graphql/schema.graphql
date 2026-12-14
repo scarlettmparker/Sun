@@ -2179,6 +2179,7 @@ type QuestionMutations {
 
 type QuestionQueries {
   listAnswers(pagination: PaginationInput, questionIds: [ID!]!): PagedAnswers!
+  listAnswersByRemoteObject(pagination: PaginationInput, remoteObject: String!): PagedAnswers!
   listQuestions(pagination: PaginationInput, remoteObject: String): PagedQuestions!
   locateQuestion(id: ID!): Question
 }
