@@ -1,0 +1,91 @@
+.trigger_content {
+  display: flex;
+  align-items: center;
+  gap: var(--lg);
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.stem {
+  flex: 1;
+  min-width: 0;
+}
+
+.attempt_summary {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  flex-wrap: wrap;
+}
+
+.option_text {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail_row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md);
+  flex-wrap: wrap;
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+}
+
+.attempts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+}
+
+.attempt_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attempt {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  flex-wrap: wrap;
+}
+
+.attempt_date {
+  white-space: nowrap;
+}
+
+.attempt_answer {
+  flex: 1;
+  min-width: 0;
+}
+
+.no_attempts {
+  margin: 0;
+}

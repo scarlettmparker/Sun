@@ -24,6 +24,7 @@ import {
 import type { BlogPost, LocateBlogPostQuery } from "~/generated/graphql";
 import BlogBreadcrumb from "~/components/blog/blog-breadcrumb";
 import KnowledgeGraph from "~/components/knowledge/knowledge-graph";
+import QuizPractice from "~/components/blog/quiz-practice";
 import AttachTextPicker from "~/components/blog/attach-text-picker";
 import IngestBlogDialog from "~/components/blog/ingest-blog-dialog";
 import ConfirmDeleteBlogDialog from "~/components/blog/confirm-delete-blog-dialog";
@@ -109,6 +110,7 @@ const BlogDetail = () => {
               </ScrollArea>
             </CardBody>
           </Card>
+          <QuizPractice postId={data.id} />
           <KnowledgeGraph post={data as BlogPost} />
         </div>
         <div className={styles.right_column}>

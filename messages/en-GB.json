@@ -57,6 +57,30 @@
       "delete-body": "This will permanently delete \"{{title}}\" and all its children. This cannot be undone.",
       "delete-submit": "Delete"
     },
+    "quiz": {
+      "title": "Quiz",
+      "type": {
+        "mcq": "Multiple choice",
+        "fill": "Fill in the blank",
+        "short": "Short answer"
+      },
+      "stats": {
+        "questions_one": "{{count}} question",
+        "questions_other": "{{count}} questions",
+        "attempts_one": "{{count}} attempt",
+        "attempts_other": "{{count}} attempts",
+        "accuracy": "{{percent}}% accuracy",
+        "never-correct_one": "{{count}} not yet correct",
+        "never-correct_other": "{{count}} not yet correct"
+      },
+      "answer": "Answer",
+      "explanation": "Explanation",
+      "history": "Attempts",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "your-answer": "Your answer: {{answer}}",
+      "no-attempts": "No attempts yet"
+    },
     "attach": {
       "title": "Attach Text",
       "placeholder": "Search texts…",
