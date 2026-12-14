@@ -10,7 +10,7 @@ import {
 } from "@sun/components";
 import { Check } from "lucide-preact";
 import { QuestionType } from "~/generated/graphql";
-import { QUESTION_TYPE_KEYS, isCorrectOption, type QuestionStats } from "~/utils/quiz";
+import { isCorrectOption, type QuestionStats } from "~/utils/quiz";
 import styles from "./question-details.module.css";
 
 type QuestionDetailsProps = {
@@ -40,7 +40,9 @@ const QuestionDetails = (props: QuestionDetailsProps) => {
   return (
     <Dialog open onOpenChange={(open: boolean) => !open && onClose()}>
       <DialogHeader>
-        <DialogTitle>{t(QUESTION_TYPE_KEYS[question.type])}</DialogTitle>
+        <DialogTitle>
+          {t(`quiz.type.${question.type.toLowerCase()}`, { defaultValue: question.type })}
+        </DialogTitle>
       </DialogHeader>
       <DialogBody>
         <div className={styles.body}>

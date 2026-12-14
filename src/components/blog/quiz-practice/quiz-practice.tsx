@@ -19,13 +19,15 @@ import {
   Label,
   Select,
   SelectOption,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@sun/components";
 import { QuestionType, type BlogPost, type Question } from "~/generated/graphql";
 import QuestionDetails from "~/components/blog/question-details";
 import { submitQuestionAnswer } from "~/server/actions/jocasta";
 import { buildAnkiTsv, downloadAnkiTsv } from "~/utils/anki";
 import {
-  QUESTION_TYPE_KEYS,
   buildQuestionStats,
   buildQuizStats,
   filterQuestionStats,
@@ -71,6 +73,12 @@ const QuizPractice = (props: QuizPracticeProps) => {
   const questionStats = buildQuestionStats(quiz);
   const quizStats = buildQuizStats(questionStats);
   const accuracy = Math.round(quizStats.accuracy * 100);
+  const statsSummary = [
+    t("quiz.stats.questions", { count: quizStats.questionCount }),
+    t("quiz.stats.attempts", { count: quizStats.attemptCount }),
+    t("quiz.stats.accuracy", { percent: accuracy }),
+    t("quiz.stats.never-correct", { count: quizStats.neverCorrectCount }),
+  ].join(", ");
   const modeCount = filterQuestionStats(questionStats, mode).length;
   const missedQuestionStats = filterQuestionStats(questionStats, "latest-miss");
   const currentQuestion = practiceQuestions?.[practiceIndex] ?? null;
@@ -186,14 +194,43 @@ const QuizPractice = (props: QuizPracticeProps) => {
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle>{t("quiz.title")}</CardTitle>
-          <CardDescription className={styles.stats}>
-            <span>{t("quiz.stats.questions", { count: quizStats.questionCount })}</span>
-            <span>{t("quiz.stats.attempts", { count: quizStats.attemptCount })}</span>
-            <span>{t("quiz.stats.accuracy", { percent: accuracy })}</span>
-            <span>{t("quiz.stats.never-correct", { count: quizStats.neverCorrectCount })}</span>
-          </CardDescription>
+        <CardHeader className={styles.header}>
+          <div className={styles.header_text}>
+            <CardTitle>{t("quiz.title")}</CardTitle>
+            <CardDescription>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className={styles.stats_trigger} tabIndex={0}>
+                    {t("quiz.stats.questions-label")}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{statsSummary}</TooltipContent>
+              </Tooltip>
+            </CardDescription>
+          </div>
+          <div className={styles.header_actions}>
+            <Button
+              variant="secondary"
+              onClick={() => exportQuestions(quiz.questions, "sun-quiz.tsv")}
+            >
+              {t("quiz.export.all")}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={quizStats.latestMissCount === 0}
+              onClick={() =>
+                exportQuestions(
+                  missedQuestionStats.map((stats) => stats.question),
+                  "sun-quiz-missed.tsv",
+                )
+              }
+            >
+              {t("quiz.export.missed")}
+            </Button>
+            <Button onClick={handleStart} disabled={modeCount === 0 || practiceQuestions != null}>
+              {t("quiz.retake.practice")}
+            </Button>
+          </div>
         </CardHeader>
         <CardBody>
           <div className={styles.body}>
@@ -211,7 +248,9 @@ const QuizPractice = (props: QuizPracticeProps) => {
                   </Button>
                 </div>
                 <h4 className={styles.question_title}>
-                  {t(QUESTION_TYPE_KEYS[currentQuestion.type])}
+                  {t(`quiz.type.${currentQuestion.type.toLowerCase()}`, {
+                    defaultValue: currentQuestion.type,
+                  })}
                 </h4>
                 <p className={styles.stem}>{currentQuestion.stem}</p>
                 {result ? (
@@ -318,52 +357,27 @@ const QuizPractice = (props: QuizPracticeProps) => {
               </div>
             ) : (
               <>
-                <div className={styles.toolbar}>
-                  <div className={styles.controls}>
-                    <Label htmlFor={modeId}>{t("quiz.retake.mode-label")}</Label>
-                    <Select
-                      id={modeId}
-                      value={mode}
-                      onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
-                        setMode(event.currentTarget.value as RetakeMode)
-                      }
-                    >
-                      <SelectOption value="all">
-                        {t("quiz.retake.mode.all", { count: quizStats.questionCount })}
-                      </SelectOption>
-                      <SelectOption value="latest-miss">
-                        {t("quiz.retake.mode.latest-miss", { count: quizStats.latestMissCount })}
-                      </SelectOption>
-                      <SelectOption value="never-correct">
-                        {t("quiz.retake.mode.never-correct", {
-                          count: quizStats.neverCorrectCount,
-                        })}
-                      </SelectOption>
-                    </Select>
-                    <Button variant="secondary" onClick={handleStart} disabled={modeCount === 0}>
-                      {t("quiz.retake.start")}
-                    </Button>
-                  </div>
-                  <div className={styles.exports}>
-                    <Button
-                      variant="secondary"
-                      onClick={() => exportQuestions(quiz.questions, "sun-quiz.tsv")}
-                    >
-                      {t("quiz.export.all")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={quizStats.latestMissCount === 0}
-                      onClick={() =>
-                        exportQuestions(
-                          missedQuestionStats.map((stats) => stats.question),
-                          "sun-quiz-missed.tsv",
-                        )
-                      }
-                    >
-                      {t("quiz.export.missed")}
-                    </Button>
-                  </div>
+                <div className={styles.controls}>
+                  <Label htmlFor={modeId}>{t("quiz.retake.mode-label")}</Label>
+                  <Select
+                    id={modeId}
+                    value={mode}
+                    onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
+                      setMode(event.currentTarget.value as RetakeMode)
+                    }
+                  >
+                    <SelectOption value="all">
+                      {t("quiz.retake.mode.all", { count: quizStats.questionCount })}
+                    </SelectOption>
+                    <SelectOption value="latest-miss">
+                      {t("quiz.retake.mode.latest-miss", { count: quizStats.latestMissCount })}
+                    </SelectOption>
+                    <SelectOption value="never-correct">
+                      {t("quiz.retake.mode.never-correct", {
+                        count: quizStats.neverCorrectCount,
+                      })}
+                    </SelectOption>
+                  </Select>
                 </div>
                 <div className={styles.list_body}>
                   {questionStats.map((stats) => (

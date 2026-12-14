@@ -2,6 +2,7 @@ import TopNavBar from "./menu/top-nav-bar";
 import UserMenu from "./user-menu";
 import { NavPortalProvider } from "./menu/top-nav-bar/nav-portal-context";
 import styles from "./layout.module.css";
+import { ScrollArea } from "@sun/components";
 import { ThemeSwitcher, type ThemeOption } from "@sun/themes";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -27,7 +28,9 @@ const Layout = (props: LayoutProps) => {
       <main className={styles.main}>
         <TopNavBar />
         <UserMenu />
-        {children}
+        <ScrollArea maxHeight="100dvh" className={styles.page_scroll}>
+          {children}
+        </ScrollArea>
       </main>
       <div className={styles.switcher}>
         <ThemeSwitcher themes={themes} />

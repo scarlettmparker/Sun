@@ -65,6 +65,7 @@
         "short": "Short answer"
       },
       "stats": {
+        "questions-label": "Questions",
         "questions_one": "{{count}} question",
         "questions_other": "{{count}} questions",
         "attempts_one": "{{count}} attempt",
@@ -92,7 +93,7 @@
           "latest-miss": "Latest miss ({{count}})",
           "never-correct": "Never correct ({{count}})"
         },
-        "start": "Start practice",
+        "practice": "Practice",
         "stop": "Stop",
         "progress": "Question {{position}} of {{total}}",
         "next": "Next",

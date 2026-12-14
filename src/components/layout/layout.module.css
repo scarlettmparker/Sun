@@ -3,6 +3,16 @@
   background-color: rgb(from var(--primary) r g b / 0.1);
 }
 
+.page_scroll {
+  width: 100%;
+}
+
+:global(html):has(.page_scroll),
+:global(body):has(.page_scroll) {
+  overflow: hidden;
+  height: 100%;
+}
+
 .switcher {
   position: fixed;
   bottom: var(--lg);

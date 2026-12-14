@@ -1,13 +1,4 @@
-import { QuestionType, type Answer, type Question } from "~/generated/graphql";
-
-/**
- * Translation keys for question type labels.
- */
-export const QUESTION_TYPE_KEYS: Record<QuestionType, string> = {
-  [QuestionType.Mcq]: "quiz.type.mcq",
-  [QuestionType.Fill]: "quiz.type.fill",
-  [QuestionType.Short]: "quiz.type.short",
-};
+import type { Answer, Question } from "~/generated/graphql";
 
 export type BlogQuiz = {
   /**

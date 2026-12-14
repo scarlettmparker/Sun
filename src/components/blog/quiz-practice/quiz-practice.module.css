@@ -1,7 +1,27 @@
-.stats {
+.header {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lg);
   flex-wrap: wrap;
+}
+
+.header_text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header_actions {
+  display: flex;
+  align-items: center;
   gap: var(--md);
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.stats_trigger {
+  cursor: help;
 }
 
 .body {
@@ -10,26 +30,11 @@
   gap: var(--lg);
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--lg);
-  flex-wrap: wrap;
-}
-
 .controls {
   display: flex;
   align-items: center;
   gap: var(--md);
   flex-wrap: wrap;
-}
-
-.exports {
-  display: flex;
-  gap: var(--md);
-  flex-wrap: wrap;
-  margin-left: auto;
 }
 
 .list_body {
