@@ -65,7 +65,6 @@
         "short": "Short answer"
       },
       "stats": {
-        "questions-label": "Questions",
         "questions_one": "{{count}} question",
         "questions_other": "{{count}} questions",
         "attempts_one": "{{count}} attempt",
@@ -87,22 +86,20 @@
         "missed": "Export missed"
       },
       "retake": {
-        "mode-label": "Practice mode",
         "mode": {
           "all": "All questions ({{count}})",
           "latest-miss": "Latest miss ({{count}})",
           "never-correct": "Never correct ({{count}})"
         },
         "practice": "Practice",
-        "stop": "Stop",
-        "progress": "Question {{position}} of {{total}}",
+        "end": "End practice",
+        "progress": "({{position}} of {{total}})",
         "next": "Next",
         "finish": "Finish",
         "check": "Check answer",
         "reveal": "Reveal answer",
         "right": "I got it right",
         "wrong": "I got it wrong",
-        "your-answer-label": "Your answer",
         "placeholder": "Type your answer...",
         "error": "Could not save your attempt. Try again."
       }

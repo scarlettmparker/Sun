@@ -1,4 +1,4 @@
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useTranslation } from "@sun/i18n";
 import { isFillCorrect } from "@sun/utils/nlp";
 import { usePageData } from "@sun/ssr/react";
@@ -7,16 +7,11 @@ import {
   Button,
   Card,
   CardBody,
-  CardDescription,
   CardHeader,
   CardTitle,
   Form,
-  FormField,
   FormFooter,
-  FormItem,
-  FormLabel,
   Input,
-  Label,
   Select,
   SelectOption,
   Tooltip,
@@ -52,7 +47,6 @@ type QuizPracticeProps = {
 const QuizPractice = (props: QuizPracticeProps) => {
   const { post } = props;
   const { t } = useTranslation("blog");
-  const modeId = useId();
   const { data: quiz } = usePageData<BlogQuiz>("quiz", "blog/:id/questions", {
     id: post.id,
   });
@@ -195,19 +189,16 @@ const QuizPractice = (props: QuizPracticeProps) => {
     <>
       <Card>
         <CardHeader className={styles.header}>
-          <div className={styles.header_text}>
-            <CardTitle>{t("quiz.title")}</CardTitle>
-            <CardDescription>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className={styles.stats_trigger} tabIndex={0}>
-                    {t("quiz.stats.questions-label")}
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>{statsSummary}</TooltipContent>
-              </Tooltip>
-            </CardDescription>
-          </div>
+          <CardTitle className={styles.title}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className={styles.title_trigger} tabIndex={0}>
+                  {t("quiz.title")}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{statsSummary}</TooltipContent>
+            </Tooltip>
+          </CardTitle>
           <div className={styles.header_actions}>
             <Button
               variant="secondary"
@@ -227,30 +218,28 @@ const QuizPractice = (props: QuizPracticeProps) => {
             >
               {t("quiz.export.missed")}
             </Button>
-            <Button onClick={handleStart} disabled={modeCount === 0 || practiceQuestions != null}>
-              {t("quiz.retake.practice")}
-            </Button>
+            {practiceQuestions ? (
+              <Button variant="destructive" onClick={handleStop} disabled={isPending}>
+                {t("quiz.retake.end")}
+              </Button>
+            ) : (
+              <Button onClick={handleStart} disabled={modeCount === 0}>
+                {t("quiz.retake.practice")}
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardBody>
           <div className={styles.body}>
             {practiceQuestions && currentQuestion ? (
               <div className={styles.retake}>
-                <div className={styles.session_header}>
-                  <span>
-                    {t("quiz.retake.progress", {
-                      position: practiceIndex + 1,
-                      total: practiceQuestions.length,
-                    })}
-                  </span>
-                  <Button variant="secondary" onClick={handleStop} disabled={isPending}>
-                    {t("quiz.retake.stop")}
-                  </Button>
-                </div>
                 <h4 className={styles.question_title}>
-                  {t(`quiz.type.${currentQuestion.type.toLowerCase()}`, {
+                  {`${t(`quiz.type.${currentQuestion.type.toLowerCase()}`, {
                     defaultValue: currentQuestion.type,
-                  })}
+                  })} ${t("quiz.retake.progress", {
+                    position: practiceIndex + 1,
+                    total: practiceQuestions.length,
+                  })}`}
                 </h4>
                 <p className={styles.stem}>{currentQuestion.stem}</p>
                 {result ? (
@@ -323,20 +312,16 @@ const QuizPractice = (props: QuizPracticeProps) => {
                       </div>
                     ) : (
                       <Form onSubmit={handleFormSubmit}>
-                        <FormField name="answer">
-                          <FormLabel>{t("quiz.retake.your-answer-label")}</FormLabel>
-                          <FormItem>
-                            <Input
-                              value={answerInput}
-                              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                                setAnswerInput(event.currentTarget.value)
-                              }
-                              placeholder={t("quiz.retake.placeholder")}
-                              disabled={isPending}
-                              autoComplete="off"
-                            />
-                          </FormItem>
-                        </FormField>
+                        <Input
+                          value={answerInput}
+                          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                            setAnswerInput(event.currentTarget.value)
+                          }
+                          placeholder={t("quiz.retake.placeholder")}
+                          aria-label={t("quiz.retake.placeholder")}
+                          disabled={isPending}
+                          autoComplete="off"
+                        />
                         <FormFooter>
                           <Button
                             type="submit"
@@ -358,9 +343,7 @@ const QuizPractice = (props: QuizPracticeProps) => {
             ) : (
               <>
                 <div className={styles.controls}>
-                  <Label htmlFor={modeId}>{t("quiz.retake.mode-label")}</Label>
                   <Select
-                    id={modeId}
                     value={mode}
                     onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
                       setMode(event.currentTarget.value as RetakeMode)
