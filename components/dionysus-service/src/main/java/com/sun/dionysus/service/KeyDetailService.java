@@ -1,8 +1,10 @@
 package com.sun.dionysus.service;
 
 import com.sun.dionysus.model.KeyDetailEntity;
+import com.sun.dionysus.model.KeyTagEntity;
 import com.sun.dionysus.model.enums.Status;
 import com.sun.dionysus.repository.KeyDetailEntityRepository;
+import com.sun.dionysus.repository.KeyTagRepository;
 import com.sun.base.service.BaseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,10 +26,12 @@ public class KeyDetailService extends BaseService<KeyDetailEntity> {
   private static final Logger logger = LoggerFactory.getLogger(KeyDetailService.class);
 
   private final KeyDetailEntityRepository keyDetailRepository;
+  private final KeyTagRepository keyTagRepository;
 
-  public KeyDetailService(KeyDetailEntityRepository repository) {
+  public KeyDetailService(KeyDetailEntityRepository repository, KeyTagRepository keyTagRepository) {
     super(repository);
     this.keyDetailRepository = repository;
+    this.keyTagRepository = keyTagRepository;
   }
 
   /**
@@ -93,6 +97,56 @@ public class KeyDetailService extends BaseService<KeyDetailEntity> {
     }
 
     return keyDetailRepository.save(detail);
+  }
+
+  /**
+   * Adds a tag to a key detail, creating the key detail when needed.
+   *
+   * @param bucket the S3 bucket name
+   * @param keyPath the S3 key path
+   * @param tagSlug the tag slug
+   * @return the updated key detail
+   */
+  public KeyDetailEntity addTag(String bucket, String keyPath, String tagSlug) {
+    KeyTagEntity tag = keyTagRepository.findBySlug(tagSlug)
+        .orElseThrow(() -> new IllegalArgumentException("Tag not found: " + tagSlug));
+    KeyDetailEntity detail = keyDetailRepository.findByKey(bucket, keyPath, Status.ACTIVE)
+        .orElseGet(() -> {
+          KeyDetailEntity created = new KeyDetailEntity();
+          created.setBucket(bucket);
+          created.setKeyPath(keyPath);
+          created.setName(extractName(keyPath));
+          created.setDescription("");
+          created.setStatus(Status.ACTIVE);
+          return keyDetailRepository.save(created);
+        });
+    boolean present = detail.getTags().stream()
+        .anyMatch(existing -> tagSlug.equals(existing.getSlug()));
+    if (!present) {
+      detail.getTags().add(tag);
+      keyDetailRepository.save(detail);
+    }
+    return detail;
+  }
+
+  /**
+   * Removes a tag from a key detail when present.
+   *
+   * @param bucket the S3 bucket name
+   * @param keyPath the S3 key path
+   * @param tagSlug the tag slug
+   */
+  public void removeTag(String bucket, String keyPath, String tagSlug) {
+    Optional<KeyDetailEntity> detailOpt =
+        keyDetailRepository.findByKey(bucket, keyPath, Status.ACTIVE);
+    if (detailOpt.isEmpty()) {
+      return;
+    }
+    KeyDetailEntity detail = detailOpt.get();
+    boolean removed = detail.getTags().removeIf(tag -> tagSlug.equals(tag.getSlug()));
+    if (removed) {
+      keyDetailRepository.save(detail);
+    }
   }
 
   /**

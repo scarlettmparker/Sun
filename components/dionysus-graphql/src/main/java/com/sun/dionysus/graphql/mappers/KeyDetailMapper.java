@@ -1,7 +1,11 @@
 package com.sun.dionysus.graphql.mappers;
 
 import com.sun.dionysus.codegen.types.KeyDetail;
+import com.sun.dionysus.codegen.types.KeyTag;
 import com.sun.dionysus.model.KeyDetailEntity;
+import com.sun.dionysus.model.KeyTagEntity;
+import java.util.Comparator;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -45,6 +49,17 @@ public class KeyDetailMapper {
     if (keyDetailEntity.getArchivedAt() != null) {
       keyDetail.setArchivedAt(keyDetailEntity.getArchivedAt().toString());
     }
+    List<KeyTag> tags = keyDetailEntity.getTags() == null
+        ? List.of()
+        : keyDetailEntity.getTags().stream()
+            .sorted(Comparator.comparing(KeyTagEntity::getSlug))
+            .map(tag -> KeyTag.newBuilder()
+                .id(tag.getId().toString())
+                .slug(tag.getSlug())
+                .name(tag.getName())
+                .build())
+            .toList();
+    keyDetail.setTags(tags);
     return keyDetail;
   }
 }

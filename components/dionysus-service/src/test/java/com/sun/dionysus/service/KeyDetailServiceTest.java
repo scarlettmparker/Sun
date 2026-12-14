@@ -1,8 +1,10 @@
 package com.sun.dionysus.service;
 
 import com.sun.dionysus.model.KeyDetailEntity;
+import com.sun.dionysus.model.KeyTagEntity;
 import com.sun.dionysus.model.enums.Status;
 import com.sun.dionysus.repository.KeyDetailEntityRepository;
+import com.sun.dionysus.repository.KeyTagRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,6 +27,9 @@ class KeyDetailServiceTest {
 
   @Mock
   private KeyDetailEntityRepository repository;
+
+  @Mock
+  private KeyTagRepository keyTagRepository;
 
   @InjectMocks
   private KeyDetailService service;
@@ -108,5 +113,37 @@ class KeyDetailServiceTest {
     Optional<KeyDetailEntity> result = service.locateByBucketAndKeyPath("bkt", "missing.txt");
 
     assertThat(result).isEmpty();
+  }
+
+  @Test
+  void addTag_createsDetailAndAddsTag() {
+    KeyTagEntity tag = new KeyTagEntity();
+    tag.setId(java.util.UUID.randomUUID());
+    tag.setSlug("reviewable-media");
+    tag.setName("Reviewable media");
+    when(keyTagRepository.findBySlug("reviewable-media")).thenReturn(Optional.of(tag));
+    when(repository.findByKey("bkt", "path/file.txt", Status.ACTIVE)).thenReturn(Optional.empty());
+    when(repository.save(any(KeyDetailEntity.class))).thenAnswer(i -> i.getArgument(0));
+
+    KeyDetailEntity result = service.addTag("bkt", "path/file.txt", "reviewable-media");
+
+    assertThat(result.getTags()).containsExactly(tag);
+    verify(repository, org.mockito.Mockito.times(2)).save(any(KeyDetailEntity.class));
+  }
+
+  @Test
+  void removeTag_removesExistingTag() {
+    KeyTagEntity tag = new KeyTagEntity();
+    tag.setId(java.util.UUID.randomUUID());
+    tag.setSlug("reviewable-media");
+    tag.setName("Reviewable media");
+    KeyDetailEntity detail = new KeyDetailEntity();
+    detail.getTags().add(tag);
+    when(repository.findByKey("bkt", "path/file.txt", Status.ACTIVE)).thenReturn(Optional.of(detail));
+
+    service.removeTag("bkt", "path/file.txt", "reviewable-media");
+
+    assertThat(detail.getTags()).isEmpty();
+    verify(repository).save(detail);
   }
 }

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import com.sun.base.model.BaseEntity;
 import com.sun.dionysus.model.enums.Status;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Entity representing metadata for a key (file/folder) in S3 storage.
@@ -34,6 +36,13 @@ public class KeyDetailEntity extends BaseEntity {
 
   @Column
   private String contentType;
+
+  @ManyToMany(fetch = FetchType.EAGER)
+  @JoinTable(
+      name = "dionysus_key_detail_tags",
+      joinColumns = @JoinColumn(name = "key_detail_id"),
+      inverseJoinColumns = @JoinColumn(name = "tag_id"))
+  private Set<KeyTagEntity> tags = new HashSet<>();
 
   public LocalDateTime getArchivedAt() {
     return archivedAt;
@@ -89,5 +98,13 @@ public class KeyDetailEntity extends BaseEntity {
 
   public void setContentType(String contentType) {
     this.contentType = contentType;
+  }
+
+  public Set<KeyTagEntity> getTags() {
+    return tags;
+  }
+
+  public void setTags(Set<KeyTagEntity> tags) {
+    this.tags = tags;
   }
 }

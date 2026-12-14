@@ -1,6 +1,7 @@
 package com.sun.dionysus.graphql.mappers;
 
 import com.sun.dionysus.model.KeyDetailEntity;
+import com.sun.dionysus.model.KeyTagEntity;
 import com.sun.dionysus.model.enums.Status;
 import com.sun.dionysus.codegen.types.KeyDetail;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,27 @@ class KeyDetailMapperTest {
     assertThat(result.getCreatedAt()).isEqualTo("2024-01-15T10:30");
     assertThat(result.getLastUpdatedAt()).isEqualTo("2024-03-01T14:00");
     assertThat(result.getArchivedAt()).isNull();
+  }
+
+  @Test
+  void map_withTags_mapsTagObjects() {
+    KeyDetailEntity entity = new KeyDetailEntity();
+    entity.setId(UUID.randomUUID());
+    entity.setBucket("my-bucket");
+    entity.setKeyPath("movie.mkv");
+    entity.setStatus(Status.ACTIVE);
+    KeyTagEntity tag = new KeyTagEntity();
+    tag.setId(UUID.randomUUID());
+    tag.setSlug("reviewable-media");
+    tag.setName("Reviewable media");
+    entity.getTags().add(tag);
+
+    KeyDetail result = mapper.map(entity);
+
+    assertThat(result.getTags()).hasSize(1);
+    assertThat(result.getTags().get(0).getId()).isEqualTo(tag.getId().toString());
+    assertThat(result.getTags().get(0).getSlug()).isEqualTo("reviewable-media");
+    assertThat(result.getTags().get(0).getName()).isEqualTo("Reviewable media");
   }
 
   @Test

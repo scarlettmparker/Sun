@@ -85,6 +85,13 @@ type TorrentDownload {
   totalBytes: Long
 }
 
+# A tag attachable to key details.
+type KeyTag {
+  id: ID!
+  slug: String!
+  name: String!
+}
+
 # Detailed metadata for a specific key.
 type KeyDetail {
   id: String!
@@ -97,6 +104,7 @@ type KeyDetail {
   createdAt: String
   lastUpdatedAt: String
   archivedAt: String
+  tags: [KeyTag!]!
 }
 
 # Where a subtitle object came from.
