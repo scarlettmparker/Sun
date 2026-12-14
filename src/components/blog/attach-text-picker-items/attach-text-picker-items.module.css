@@ -17,10 +17,6 @@
   background-color: var(--secondary-hover);
 }
 
-.item_level {
-  flex-shrink: 0;
-}
-
 .row_title_link {
   flex: 1;
   min-width: 0;

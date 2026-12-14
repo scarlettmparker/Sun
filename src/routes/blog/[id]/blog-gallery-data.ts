@@ -35,35 +35,23 @@ defineLoader({
       };
     }
     try {
+      const result = await executeDocument<ListGalleryItemsByRemoteObjectsQuery>(
+        ListGalleryItemsByRemoteObjectsDocument,
+        { ids: allIds },
+      );
+      const items = result.success
+        ? ((result.data as ListGalleryItemsByRemoteObjectsQuery | undefined)?.galleryQueries
+            ?.listByRemoteObjects ?? [])
+        : [];
       const seen = new Set<string>();
-      const merged: NonNullable<
-        ListGalleryItemsByRemoteObjectsQuery["galleryQueries"]["listByRemoteObjects"]
-      > = [];
-      const queries: string[][] = [];
-      if (ids.length) {
-        queries.push(ids);
-      }
-      if (inverseIds.length) {
-        queries.push(inverseIds);
-      }
-      for (const queryIds of queries) {
-        const result = await executeDocument<ListGalleryItemsByRemoteObjectsQuery>(
-          ListGalleryItemsByRemoteObjectsDocument,
-          { ids: queryIds },
-        );
-        const items = result.success
-          ? ((result.data as ListGalleryItemsByRemoteObjectsQuery | undefined)?.galleryQueries
-              ?.listByRemoteObjects ?? [])
-          : [];
-        for (const item of items ?? []) {
-          if (item == null || seen.has(item.id)) {
-            continue;
-          }
-          seen.add(item.id);
-          merged.push(item);
+      const galleryItems = (items ?? []).filter((item) => {
+        if (item == null || seen.has(item.id)) {
+          return false;
         }
-      }
-      return { galleryItems: merged };
+        seen.add(item.id);
+        return true;
+      });
+      return { galleryItems };
     } catch {
       return {
         galleryItems: [] as NonNullable<

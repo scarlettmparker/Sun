@@ -1,12 +1,12 @@
-import { useTransition } from "react";
+import { Suspense, useTransition } from "react";
 import { useTranslation } from "@sun/i18n";
 import { usePageData } from "@sun/ssr/react";
 import { makeCacheKey, revalidatePageData } from "@sun/ssr";
-import { Badge, Button } from "@sun/components";
+import { Button } from "@sun/components";
 import { PlusOutline } from "preact-heroicons";
 import { attachRemoteObject } from "~/server/actions/blog-post";
-import { CEFR_TO_KEY } from "~/utils/cefr";
 import type { HadesTextsQuery } from "~/generated/graphql";
+import AttachTextLevelBadge from "~/components/blog/attach-text-level-badge";
 import styles from "./attach-text-picker-items.module.css";
 
 type AttachTextPickerItemsProps = {
@@ -48,10 +48,6 @@ const AttachTextPickerItems = (props: AttachTextPickerItemsProps) => {
     } as unknown as Record<string, string>,
   );
   const items = data?.items ?? [];
-  const { data: levelColours } = usePageData<Record<string, string> | null>(
-    "levelColours",
-    "levelColours",
-  );
 
   const handleAttach = (textId: string) => {
     startTransition(async () => {
@@ -74,15 +70,11 @@ const AttachTextPickerItems = (props: AttachTextPickerItemsProps) => {
         if (item == null) {
           return null;
         }
-        const colour = levelColours?.[CEFR_TO_KEY[item.level]];
         return (
           <div key={item.id} className={styles.row}>
-            <Badge
-              className={styles.item_level}
-              style={colour ? { backgroundColor: colour } : undefined}
-            >
-              {item.level}
-            </Badge>
+            <Suspense fallback={null}>
+              <AttachTextLevelBadge level={item.level} />
+            </Suspense>
             <a
               href={`https://reader.int.scarlettparker.co.uk/texts/${item.id}`}
               target="_blank"

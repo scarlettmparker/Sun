@@ -31,7 +31,9 @@ const KnowledgeGraph = (props: KnowledgeGraphProps) => {
       <Suspense fallback={<KnowledgeChildrenSkeleton />}>
         <KnowledgeChildren postId={post.id} />
       </Suspense>
-      <AttachedTexts attachedTexts={post.attachedTexts ?? []} />
+      <Suspense fallback={null}>
+        <AttachedTexts attachedTexts={post.attachedTexts ?? []} />
+      </Suspense>
       <Suspense fallback={<RelatedGallerySkeleton />}>
         <RelatedGallery ids={galleryTargets} postId={post.id} />
       </Suspense>
