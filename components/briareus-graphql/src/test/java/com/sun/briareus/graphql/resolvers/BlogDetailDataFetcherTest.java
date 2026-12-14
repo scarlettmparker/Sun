@@ -17,6 +17,7 @@ import com.sun.briareus.graphql.mappers.BlogDetailMapper;
 import com.sun.briareus.graphql.mappers.BlogGalleryItemMapper;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
 import com.sun.briareus.graphql.mappers.BlogPropertySetMapper;
+import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
 import com.sun.briareus.model.PostEntity;
 import com.sun.briareus.repository.PostRepository;
@@ -82,6 +83,9 @@ class BlogDetailDataFetcherTest {
 
   @Mock
   private ObjectShareRepository objectShareRepository;
+
+  @Mock
+  private ReviewKeyTagService reviewKeyTagService;
 
   @InjectMocks
   private BlogDetailDataFetcher fetcher;

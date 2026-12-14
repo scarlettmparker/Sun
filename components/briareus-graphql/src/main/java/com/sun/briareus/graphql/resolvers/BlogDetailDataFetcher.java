@@ -18,6 +18,7 @@ import com.sun.briareus.graphql.mappers.BlogDetailMapper;
 import com.sun.briareus.graphql.mappers.BlogGalleryItemMapper;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
 import com.sun.briareus.graphql.mappers.BlogPropertySetMapper;
+import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
 import com.sun.briareus.model.PostEntity;
 import com.sun.briareus.repository.PostRepository;
@@ -67,6 +68,7 @@ public class BlogDetailDataFetcher {
   private final PostRepository postRepository;
   private final PermifyClient permifyClient;
   private final ObjectShareRepository objectShareRepository;
+  private final ReviewKeyTagService reviewKeyTagService;
 
   public BlogDetailDataFetcher(BriareusService briareusService,
       BlogPostTypeService blogPostTypeService, BlogPostMapper blogPostMapper,
@@ -75,7 +77,7 @@ public class BlogDetailDataFetcher {
       PropertySetService propertySetService, GalleryItemRepository galleryItemRepository,
       CerberusService cerberusService, ReaderTextRepository readerTextRepository,
       PostRepository postRepository, PermifyClient permifyClient,
-      ObjectShareRepository objectShareRepository) {
+      ObjectShareRepository objectShareRepository, ReviewKeyTagService reviewKeyTagService) {
     this.briareusService = briareusService;
     this.blogPostTypeService = blogPostTypeService;
     this.blogPostMapper = blogPostMapper;
@@ -90,6 +92,7 @@ public class BlogDetailDataFetcher {
     this.postRepository = postRepository;
     this.permifyClient = permifyClient;
     this.objectShareRepository = objectShareRepository;
+    this.reviewKeyTagService = reviewKeyTagService;
   }
 
   /**
@@ -147,6 +150,7 @@ public class BlogDetailDataFetcher {
     }
     PostEntity saved = briareusService.save(postEntity);
     writeOwnerTuple(saved.getId());
+    reviewKeyTagService.syncForPost(saved);
     if (input.getPropertySet() != null) {
       Map<String, Object> values = toMap(input.getPropertySet());
       if (values != null && !values.isEmpty()) {
@@ -181,6 +185,10 @@ public class BlogDetailDataFetcher {
     if (!canEdit(post)) {
       throw new IllegalArgumentException("Not authorized to edit post: " + id);
     }
+    boolean wasReview = reviewKeyTagService.isReview(post);
+    List<String> previousRemoteObjects = post.getRemoteObject() == null
+        ? List.of()
+        : new ArrayList<>(post.getRemoteObject());
     if (input.getTypeId() != null && !input.getTypeId().isBlank()) {
       UUID newTypeId = UUID.fromString(input.getTypeId());
       if (post.getType() != null && !post.getType().getId().equals(newTypeId)) {
@@ -197,6 +205,7 @@ public class BlogDetailDataFetcher {
       post.setParentId(UUID.fromString(input.getParentId()));
     }
     PostEntity saved = briareusService.save(post);
+    reviewKeyTagService.syncForTransition(wasReview, previousRemoteObjects, saved);
     if (input.getPropertySet() != null) {
       Map<String, Object> values = toMap(input.getPropertySet());
       if (values != null) {

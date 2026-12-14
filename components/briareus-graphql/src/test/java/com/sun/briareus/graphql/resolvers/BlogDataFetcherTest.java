@@ -19,6 +19,7 @@ import com.sun.briareus.codegen.types.PagedBlogPosts;
 import com.sun.briareus.codegen.types.PaginationInput;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
 import com.sun.briareus.graphql.mappers.BlogPostTypeMapper;
+import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
 import com.sun.briareus.model.PostEntity;
 import com.sun.briareus.repository.PostRepository;
@@ -74,6 +75,9 @@ class BlogDataFetcherTest {
 
   @Mock
   private PostRepository postRepository;
+
+  @Mock
+  private ReviewKeyTagService reviewKeyTagService;
 
   @InjectMocks
   private BlogDataFetcher blogDataFetcher;

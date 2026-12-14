@@ -33,6 +33,7 @@ import com.sun.briareus.codegen.types.SourceKind;
 import com.sun.briareus.codegen.types.UpdateBlogPostResponse;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
 import com.sun.briareus.graphql.mappers.BlogPostTypeMapper;
+import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
 import com.sun.briareus.model.PostEntity;
 import com.sun.briareus.repository.PostRepository;
@@ -72,13 +73,14 @@ public class BlogDataFetcher {
   private final WiktionaryService wiktionaryService;
   private final ReaderTextRepository readerTextRepository;
   private final PostRepository postRepository;
+  private final ReviewKeyTagService reviewKeyTagService;
 
   public BlogDataFetcher(BriareusService briareusService,
       BlogPostTypeService blogPostTypeService, BlogPostMapper blogPostMapper,
       BlogPostTypeMapper blogPostTypeMapper, PermifyClient permifyClient,
       ObjectShareRepository objectShareRepository, WikipediaService wikipediaService,
       WiktionaryService wiktionaryService, ReaderTextRepository readerTextRepository,
-      PostRepository postRepository) {
+      PostRepository postRepository, ReviewKeyTagService reviewKeyTagService) {
     this.briareusService = briareusService;
     this.blogPostTypeService = blogPostTypeService;
     this.blogPostMapper = blogPostMapper;
@@ -89,6 +91,7 @@ public class BlogDataFetcher {
     this.wiktionaryService = wiktionaryService;
     this.readerTextRepository = readerTextRepository;
     this.postRepository = postRepository;
+    this.reviewKeyTagService = reviewKeyTagService;
   }
 
   /**
@@ -223,6 +226,7 @@ public class BlogDataFetcher {
     PostEntity postEntity = blogPostMapper.mapInput(title, input);
     PostEntity savedEntity = briareusService.save(postEntity);
     writeOwnerTuple(savedEntity.getId());
+    reviewKeyTagService.syncForPost(savedEntity);
 
     logger.info("Successfully created blog post with id: {}", savedEntity.getId());
     return CreateBlogPostResponse.newBuilder()
@@ -251,8 +255,13 @@ public class BlogDataFetcher {
     if (!canEdit(post)) {
       throw new IllegalArgumentException("Not authorized to edit post: " + id);
     }
+    boolean wasReview = reviewKeyTagService.isReview(post);
+    List<String> previousRemoteObjects = post.getRemoteObject() == null
+        ? List.of()
+        : new ArrayList<>(post.getRemoteObject());
     blogPostMapper.update(post, input);
     PostEntity saved = briareusService.save(post);
+    reviewKeyTagService.syncForTransition(wasReview, previousRemoteObjects, saved);
 
     logger.info("Successfully updated blog post with id: {}", saved.getId());
     return UpdateBlogPostResponse.newBuilder()
@@ -421,13 +430,16 @@ public class BlogDataFetcher {
     if (!canEdit(post)) {
       throw new MutationException("Not authorized to edit blog post: " + postId);
     }
-    List<String> remoteObjects = post.getRemoteObject() == null
-        ? new ArrayList<>()
+    boolean wasReview = reviewKeyTagService.isReview(post);
+    List<String> previousRemoteObjects = post.getRemoteObject() == null
+        ? List.of()
         : new ArrayList<>(post.getRemoteObject());
+    List<String> remoteObjects = new ArrayList<>(previousRemoteObjects);
     if (!remoteObjects.contains(target)) {
       remoteObjects.add(target);
       post.setRemoteObject(remoteObjects);
-      briareusService.save(post);
+      PostEntity saved = briareusService.save(post);
+      reviewKeyTagService.syncForTransition(wasReview, previousRemoteObjects, saved);
     }
     logger.info("Added remote object {} to post {}", target, postId);
     return AddRemoteObjectResponse.newBuilder()
@@ -461,12 +473,15 @@ public class BlogDataFetcher {
     if (!canEdit(post)) {
       throw new MutationException("Not authorized to edit blog post: " + postId);
     }
-    List<String> remoteObjects = post.getRemoteObject() == null
-        ? new ArrayList<>()
+    boolean wasReview = reviewKeyTagService.isReview(post);
+    List<String> previousRemoteObjects = post.getRemoteObject() == null
+        ? List.of()
         : new ArrayList<>(post.getRemoteObject());
+    List<String> remoteObjects = new ArrayList<>(previousRemoteObjects);
     if (remoteObjects.remove(target)) {
       post.setRemoteObject(remoteObjects);
-      briareusService.save(post);
+      PostEntity saved = briareusService.save(post);
+      reviewKeyTagService.syncForTransition(wasReview, previousRemoteObjects, saved);
     }
     logger.info("Removed remote object {} from post {}", target, postId);
     return RemoveRemoteObjectResponse.newBuilder()
@@ -581,7 +596,10 @@ public class BlogDataFetcher {
     if (!canEdit(post)) {
       throw new IllegalArgumentException("Not authorized to delete post: " + id);
     }
+    List<String> deletedReviewObjects = new ArrayList<>();
+    collectReviewRemoteObjects(post, deletedReviewObjects);
     deleteWithChildren(postId);
+    reviewKeyTagService.syncAfterDelete(deletedReviewObjects);
 
     logger.info("Successfully deleted blog post with id: {}", postId);
     return DeleteBlogPostResponse.newBuilder()
@@ -657,6 +675,24 @@ public class BlogDataFetcher {
       deleteWithChildren(child.getId());
     }
     briareusService.deleteById(postId);
+  }
+
+  /**
+   * Collects remote objects from review posts in a subtree.
+   *
+   * @param post the root post
+   * @param out collected remote objects
+   */
+  private void collectReviewRemoteObjects(PostEntity post, List<String> out) {
+    if (reviewKeyTagService.isReview(post) && post.getRemoteObject() != null) {
+      out.addAll(post.getRemoteObject());
+    }
+    if (post.getId() == null) {
+      return;
+    }
+    for (PostEntity child : postRepository.findByParentId(post.getId())) {
+      collectReviewRemoteObjects(child, out);
+    }
   }
 
   /**
