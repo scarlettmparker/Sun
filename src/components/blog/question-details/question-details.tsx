@@ -1,60 +1,50 @@
 import { useTranslation } from "@sun/i18n";
 import { formatDate } from "@sun/utils";
-import { Accordion, AccordionContent, AccordionTrigger, Badge } from "@sun/components";
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@sun/components";
+import { Check } from "lucide-preact";
 import { QuestionType } from "~/generated/graphql";
-import type { QuestionStats } from "~/utils/quiz-stats";
+import { QUESTION_TYPE_KEYS, isCorrectOption, type QuestionStats } from "~/utils/quiz";
 import styles from "./question-details.module.css";
-
-const TYPE_KEYS: Record<QuestionType, string> = {
-  [QuestionType.Mcq]: "quiz.type.mcq",
-  [QuestionType.Fill]: "quiz.type.fill",
-  [QuestionType.Short]: "quiz.type.short",
-};
 
 type QuestionDetailsProps = {
   /**
-   * Attempt statistics for the question.
+   * Attempt statistics for the question, or null when closed.
    */
-  stats: QuestionStats;
+  stats: QuestionStats | null;
+  /**
+   * Called to close the dialog.
+   */
+  onClose: () => void;
 };
 
 /**
- * Checks whether an MCQ option matches the stored answer.
- *
- * @param option - option text
- * @param answer - stored answer
- * @returns whether the option is correct
- */
-function isCorrectOption(option: string, answer: string): boolean {
-  const normalize = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  return normalize(option) === normalize(answer);
-}
-
-/**
- * Renders one question with its answer, explanation, and attempts.
+ * Dialog showing a question's answer, explanation, and attempts.
  */
 const QuestionDetails = (props: QuestionDetailsProps) => {
-  const { stats } = props;
-  const { question, attempts } = stats;
+  const { stats, onClose } = props;
   const { t } = useTranslation("blog");
 
+  if (!stats) {
+    return null;
+  }
+
+  const { question, attempts } = stats;
+
   return (
-    <Accordion>
-      <AccordionTrigger>
-        <span className={styles.trigger_content}>
-          <Badge variant="secondary">{t(TYPE_KEYS[question.type])}</Badge>
-          <span className={styles.stem}>{question.stem}</span>
-          <span className={styles.attempt_summary}>
-            {t("quiz.stats.attempts", { count: stats.attemptCount })}
-          </span>
-        </span>
-      </AccordionTrigger>
-      <AccordionContent>
-        <div className={styles.content}>
+    <Dialog open onOpenChange={(open: boolean) => !open && onClose()}>
+      <DialogHeader>
+        <DialogTitle>{t(QUESTION_TYPE_KEYS[question.type])}</DialogTitle>
+      </DialogHeader>
+      <DialogBody>
+        <div className={styles.body}>
+          <p className={styles.stem}>{question.stem}</p>
           {question.type === QuestionType.Mcq && question.options?.length ? (
             <ol className={styles.options}>
               {question.options.map((option, index) => (
@@ -63,7 +53,10 @@ const QuestionDetails = (props: QuestionDetailsProps) => {
                     {String.fromCharCode(65 + index)}. {option}
                   </span>
                   {isCorrectOption(option, question.answer) ? (
-                    <Badge>{t("quiz.correct")}</Badge>
+                    <span className={styles.correct_marker}>
+                      <Check width={16} height={16} aria-hidden />
+                      {t("quiz.correct")}
+                    </span>
                   ) : null}
                 </li>
               ))}
@@ -85,9 +78,7 @@ const QuestionDetails = (props: QuestionDetailsProps) => {
               <ul className={styles.attempt_list}>
                 {attempts.map((attempt) => (
                   <li key={attempt.id} className={styles.attempt}>
-                    <Badge variant={attempt.correct ? "default" : "secondary"}>
-                      {attempt.correct ? t("quiz.correct") : t("quiz.incorrect")}
-                    </Badge>
+                    <strong>{attempt.correct ? t("quiz.correct") : t("quiz.incorrect")}</strong>
                     <span className={styles.attempt_date}>{formatDate(attempt.createdAt)}</span>
                     <span className={styles.attempt_answer}>
                       {t("quiz.your-answer", { answer: attempt.myAnswer })}
@@ -100,8 +91,13 @@ const QuestionDetails = (props: QuestionDetailsProps) => {
             )}
           </div>
         </div>
-      </AccordionContent>
-    </Accordion>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="secondary" onClick={onClose}>
+          {t("quiz.close")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 };
 

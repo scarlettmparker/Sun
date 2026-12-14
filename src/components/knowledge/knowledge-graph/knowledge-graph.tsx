@@ -1,7 +1,4 @@
 import { Suspense } from "react";
-import KnowledgeChildren from "~/components/knowledge/knowledge-children";
-import { KnowledgeChildrenSkeleton } from "~/components/knowledge/knowledge-children/skeletons";
-import AttachedTexts from "~/components/knowledge/attached-texts";
 import RelatedPosts from "~/components/knowledge/related-posts";
 import { RelatedPostsSkeleton } from "~/components/knowledge/related-posts/skeletons";
 import RelatedGallery from "~/components/knowledge/related-gallery";
@@ -18,7 +15,7 @@ type KnowledgeGraphProps = {
 };
 
 /**
- * Renders children tree and related graph edges for a post.
+ * Renders related gallery and post edges for a post.
  */
 const KnowledgeGraph = (props: KnowledgeGraphProps) => {
   const { post } = props;
@@ -28,10 +25,6 @@ const KnowledgeGraph = (props: KnowledgeGraphProps) => {
 
   return (
     <div className={styles.graph_wrapper}>
-      <Suspense fallback={<KnowledgeChildrenSkeleton />}>
-        <KnowledgeChildren postId={post.id} />
-      </Suspense>
-      <AttachedTexts attachedTexts={post.attachedTexts ?? []} />
       <Suspense fallback={<RelatedGallerySkeleton />}>
         <RelatedGallery ids={galleryTargets} postId={post.id} />
       </Suspense>

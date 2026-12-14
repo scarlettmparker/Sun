@@ -1,4 +1,13 @@
-import type { Answer, Question } from "~/generated/graphql";
+import { QuestionType, type Answer, type Question } from "~/generated/graphql";
+
+/**
+ * Translation keys for question type labels.
+ */
+export const QUESTION_TYPE_KEYS: Record<QuestionType, string> = {
+  [QuestionType.Mcq]: "quiz.type.mcq",
+  [QuestionType.Fill]: "quiz.type.fill",
+  [QuestionType.Short]: "quiz.type.short",
+};
 
 export type BlogQuiz = {
   /**
@@ -77,6 +86,19 @@ export type QuizStats = {
   accuracy: number;
 };
 
+export type RetakeMode = "all" | "latest-miss" | "never-correct";
+
+export type RetakeResult = {
+  /**
+   * Learner's submitted answer.
+   */
+  myAnswer: string;
+  /**
+   * Whether the answer was correct.
+   */
+  correct: boolean;
+};
+
 /**
  * Builds per-question attempt statistics.
  *
@@ -144,4 +166,42 @@ export function buildQuizStats(questionStats: QuestionStats[]): QuizStats {
     correctCount,
     accuracy: attemptCount > 0 ? correctCount / attemptCount : 0,
   };
+}
+
+/**
+ * Normalizes option text for comparison.
+ */
+function normalizeOption(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Checks whether an MCQ option matches the stored answer.
+ *
+ * @param option - option text
+ * @param answer - stored answer
+ * @returns whether the option is correct
+ */
+export function isCorrectOption(option: string, answer: string): boolean {
+  return normalizeOption(option) === normalizeOption(answer);
+}
+
+/**
+ * Filters question stats for a manual practice mode.
+ *
+ * @param stats - per-question statistics
+ * @param mode - practice mode
+ * @returns matching question statistics
+ */
+export function filterQuestionStats(stats: QuestionStats[], mode: RetakeMode): QuestionStats[] {
+  if (mode === "latest-miss") {
+    return stats.filter((item) => item.latestCorrect === false);
+  }
+  if (mode === "never-correct") {
+    return stats.filter((item) => !item.everCorrect);
+  }
+  return stats;
 }

@@ -1,25 +1,11 @@
-.trigger_content {
-  display: flex;
-  align-items: center;
-  gap: var(--lg);
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.stem {
-  flex: 1;
-  min-width: 0;
-}
-
-.attempt_summary {
-  margin-left: auto;
-  white-space: nowrap;
-}
-
-.content {
+.body {
   display: flex;
   flex-direction: column;
   gap: var(--lg);
+}
+
+.stem {
+  margin: 0;
 }
 
 .options {
@@ -41,6 +27,13 @@
 .option_text {
   flex: 1;
   min-width: 0;
+}
+
+.correct_marker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm);
+  white-space: nowrap;
 }
 
 .detail_row {

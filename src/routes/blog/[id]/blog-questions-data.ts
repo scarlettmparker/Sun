@@ -1,6 +1,6 @@
 import { defineLoader } from "@sun/ssr";
 import { fetchBlogQuestions, fetchQuestionAnswers } from "~/utils/api";
-import type { BlogQuiz } from "~/utils/quiz-stats";
+import type { BlogQuiz } from "~/utils/quiz";
 import { postRemoteObject } from "~/utils/remote-object";
 
 const EMPTY_QUIZ: BlogQuiz = { questions: [], answers: [] };

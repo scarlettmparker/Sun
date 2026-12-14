@@ -79,7 +79,32 @@
       "correct": "Correct",
       "incorrect": "Incorrect",
       "your-answer": "Your answer: {{answer}}",
-      "no-attempts": "No attempts yet"
+      "no-attempts": "No attempts yet",
+      "close": "Close",
+      "export": {
+        "all": "Export all",
+        "missed": "Export missed"
+      },
+      "retake": {
+        "mode-label": "Practice mode",
+        "mode": {
+          "all": "All questions ({{count}})",
+          "latest-miss": "Latest miss ({{count}})",
+          "never-correct": "Never correct ({{count}})"
+        },
+        "start": "Start practice",
+        "stop": "Stop",
+        "progress": "Question {{position}} of {{total}}",
+        "next": "Next",
+        "finish": "Finish",
+        "check": "Check answer",
+        "reveal": "Reveal answer",
+        "right": "I got it right",
+        "wrong": "I got it wrong",
+        "your-answer-label": "Your answer",
+        "placeholder": "Type your answer...",
+        "error": "Could not save your attempt. Try again."
+      }
     },
     "attach": {
       "title": "Attach Text",

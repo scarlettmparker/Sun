@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "@sun/i18n";
 import { usePageData } from "@sun/ssr/react";
@@ -24,7 +24,11 @@ import {
 import type { BlogPost, LocateBlogPostQuery } from "~/generated/graphql";
 import BlogBreadcrumb from "~/components/blog/blog-breadcrumb";
 import KnowledgeGraph from "~/components/knowledge/knowledge-graph";
+import KnowledgeChildren from "~/components/knowledge/knowledge-children";
+import { KnowledgeChildrenSkeleton } from "~/components/knowledge/knowledge-children/skeletons";
+import AttachedTexts from "~/components/knowledge/attached-texts";
 import QuizPractice from "~/components/blog/quiz-practice";
+import { QuizPracticeSkeleton } from "~/components/blog/quiz-practice/skeletons";
 import AttachTextPicker from "~/components/blog/attach-text-picker";
 import IngestBlogDialog from "~/components/blog/ingest-blog-dialog";
 import ConfirmDeleteBlogDialog from "~/components/blog/confirm-delete-blog-dialog";
@@ -110,11 +114,17 @@ const BlogDetail = () => {
               </ScrollArea>
             </CardBody>
           </Card>
-          <QuizPractice postId={data.id} />
+          <Suspense fallback={<QuizPracticeSkeleton />}>
+            <QuizPractice post={data as BlogPost} />
+          </Suspense>
           <KnowledgeGraph post={data as BlogPost} />
         </div>
         <div className={styles.right_column}>
           <AttachTextPicker postId={data.id} />
+          <AttachedTexts attachedTexts={data.attachedTexts ?? []} />
+          <Suspense fallback={<KnowledgeChildrenSkeleton />}>
+            <KnowledgeChildren postId={data.id} />
+          </Suspense>
         </div>
       </div>
       <div className={styles.actions}>
