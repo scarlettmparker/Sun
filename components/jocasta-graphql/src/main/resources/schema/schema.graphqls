@@ -47,6 +47,7 @@ type QuestionQueries {
   listQuestions(remoteObject: String, pagination: PaginationInput): PagedQuestions!
   locateQuestion(id: ID!): Question
   listAnswers(questionIds: [ID!]!, pagination: PaginationInput): PagedAnswers!
+  listAnswersByRemoteObject(remoteObject: String!, pagination: PaginationInput): PagedAnswers!
 }
 
 input AnswerInput {

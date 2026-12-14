@@ -217,4 +217,37 @@ class JocastaDataFetcherTest {
     assertThat(result.getItems()).isEmpty();
     verifyNoInteractions(answerService);
   }
+
+  @Test
+  @DisplayName("listAnswersByRemoteObject returns paged answers")
+  void listAnswersByRemoteObject_returnsPaged() {
+    UUID qid = UUID.randomUUID();
+    AnswerEntity entity = new AnswerEntity();
+    entity.setId(UUID.randomUUID());
+    entity.setQuestionId(qid);
+    Page<AnswerEntity> page = new PageImpl<>(List.of(entity), PageRequest.of(0, 20), 1);
+    when(answerService.listByRemoteObject(eq("briareus:post:1"), any())).thenReturn(page);
+    Answer mapped = Answer.newBuilder()
+        .id(entity.getId().toString()).questionId(qid.toString())
+        .myAnswer("my").correct(true).correctAnswer("c").build();
+    when(answerMapper.map(entity)).thenReturn(mapped);
+
+    PagedAnswers result = fetcher.listAnswersByRemoteObject("briareus:post:1", null);
+
+    assertThat(result.getItems()).containsExactly(mapped);
+    ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+    verify(answerService).listByRemoteObject(eq("briareus:post:1"), pageableCaptor.capture());
+    Sort.Order order = pageableCaptor.getValue().getSort().getOrderFor("createdAt");
+    assertThat(order).isNotNull();
+    assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
+  }
+
+  @Test
+  @DisplayName("listAnswersByRemoteObject returns empty when remote object is blank")
+  void listAnswersByRemoteObject_blankReturnsEmpty() {
+    PagedAnswers result = fetcher.listAnswersByRemoteObject(" ", null);
+
+    assertThat(result.getItems()).isEmpty();
+    verifyNoInteractions(answerService);
+  }
 }

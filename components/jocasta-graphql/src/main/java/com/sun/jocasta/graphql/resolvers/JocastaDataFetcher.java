@@ -149,6 +149,35 @@ public class JocastaDataFetcher {
   }
 
   /**
+   * Lists answers for questions linked to a remote object.
+   *
+   * @param remoteObject - remote object filter
+   * @param pagination - caller-provided pagination
+   * @return paged answers
+   */
+  @Audited(event = "LISTANSWERSBYREMOTEOBJECT", entity = "Answer")
+  @DgsData(parentType = "QuestionQueries", field = "listAnswersByRemoteObject")
+  @PreAuthorize("@permissions.has('graphql.jocasta.listAnswersByRemoteObject')")
+  @Transactional(readOnly = true)
+  public PagedAnswers listAnswersByRemoteObject(@InputArgument String remoteObject,
+      @InputArgument PaginationInput pagination) {
+    Pageable pageable = toPageable(pagination);
+    if (remoteObject == null || remoteObject.isBlank()) {
+      return PagedAnswers.newBuilder()
+          .items(List.of())
+          .pageInfo(pageInfo(Page.empty(pageable)))
+          .build();
+    }
+    if (pageable.getSort().isUnsorted()) {
+      pageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+          Sort.by(Sort.Direction.DESC, "createdAt"));
+    }
+    Page<AnswerEntity> page = answerService.listByRemoteObject(remoteObject, pageable);
+    List<Answer> items = page.getContent().stream().map(answerMapper::map).toList();
+    return PagedAnswers.newBuilder().items(items).pageInfo(pageInfo(page)).build();
+  }
+
+  /**
    * Bulk creates questions.
    *
    * @param inputs - question inputs
