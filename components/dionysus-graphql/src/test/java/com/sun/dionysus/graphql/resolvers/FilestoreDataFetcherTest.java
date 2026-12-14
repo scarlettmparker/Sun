@@ -289,7 +289,7 @@ class FilestoreDataFetcherTest {
     KeyEntry fileEntry = new KeyEntry();
     fileEntry.setKey("dir/file.txt");
     fileEntry.setIsDirectory(false);
-    fileEntry.setSize(42);
+    fileEntry.setSize(42L);
     fileEntry.setLastModified("2024-01-01T10:00:00Z");
     fileEntry.setName("My File");
     fileEntry.setDescription("File description");
@@ -329,7 +329,7 @@ class FilestoreDataFetcherTest {
     KeyEntry fileEntry = new KeyEntry();
     fileEntry.setKey("folder/file.txt");
     fileEntry.setIsDirectory(false);
-    fileEntry.setSize(100);
+    fileEntry.setSize(100L);
 
     when(keyEntryMapper.mapDirectory(any(CommonPrefix.class), nullable(KeyDetailEntity.class))).thenReturn(dirEntry);
     when(keyEntryMapper.mapFile(any(S3Object.class), nullable(KeyDetailEntity.class))).thenReturn(fileEntry);

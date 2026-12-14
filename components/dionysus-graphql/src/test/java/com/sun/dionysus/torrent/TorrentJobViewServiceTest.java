@@ -96,11 +96,11 @@ class TorrentJobViewServiceTest {
     when(jobService.findVisibleInBucketUnderPrefix("bucket", "p/"))
         .thenReturn(List.of(existingJob, newJob));
 
-    KeyEntry synthetic = KeyEntry.newBuilder().key("new").isDirectory(false).size(0).build();
+    KeyEntry synthetic = KeyEntry.newBuilder().key("new").isDirectory(false).size(0L).build();
     when(keyEntryMapper.mapTorrentJob(newJob)).thenReturn(synthetic);
 
     Map<String, KeyEntry> entriesByKey = new LinkedHashMap<>();
-    KeyEntry existing = KeyEntry.newBuilder().key("existing").isDirectory(false).size(10).build();
+    KeyEntry existing = KeyEntry.newBuilder().key("existing").isDirectory(false).size(10L).build();
     entriesByKey.put("existing", existing);
 
     List<KeyEntry> result = view.mergeInProgressJobs("bucket", "p/", entriesByKey);
