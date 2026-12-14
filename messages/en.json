@@ -106,7 +106,7 @@
     },
     "attach": {
       "title": "Attach Text",
-      "placeholder": "Search texts…",
+      "placeholder": "Search texts\u2026",
       "empty": "No texts found",
       "attach-label": "Attach"
     },
@@ -115,13 +115,13 @@
       "title": "Ingest from Source",
       "open-label": "Ingest from source",
       "title-label": "Title",
-      "title-placeholder": "Enter title…",
+      "title-placeholder": "Enter title\u2026",
       "type-label": "Type",
       "source-kind-label": "Source",
       "source-id-label": "Source ID",
       "source-id-placeholder": "e.g. Stoicism or logos",
       "submit-label": "Ingest",
-      "submitting-label": "Ingesting…"
+      "submitting-label": "Ingesting\u2026"
     },
     "months": {
       "January": "January",
@@ -136,6 +136,16 @@
       "October": "October",
       "November": "November",
       "December": "December"
+    },
+    "review": {
+      "details": "Review details",
+      "rating": "Rating",
+      "listen-count": "Listen count",
+      "mood": "Mood",
+      "tags": "Tags",
+      "linked": "Linked posts",
+      "year": "Year",
+      "format": "Format"
     }
   },
   "home": {
@@ -165,7 +175,7 @@
       "github-label": "GitHub",
       "logout": "Log out",
       "delete": "Delete account",
-      "deleting": "Deleting…",
+      "deleting": "Deleting\u2026",
       "delete-title": "Delete account?",
       "delete-body": "This will permanently delete your account. This cannot be undone."
     },

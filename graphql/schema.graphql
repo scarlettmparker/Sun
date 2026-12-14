@@ -346,6 +346,7 @@ type BlogQueries {
   listBlogPosts(pagination: PaginationInput): PagedBlogPosts!
   listByRemoteObjects(ids: [String!]!): [BlogPost]
   locateBlogPost(id: ID!): BlogPost
+  reviewContext(remoteObject: String!): ReviewContext!
 }
 
 input BlogWithPropertiesInput {
@@ -1703,6 +1704,7 @@ type KeyDetail {
   lastUpdatedAt: String
   name: String
   status: String!
+  tags: [KeyTag!]!
 }
 
 """ Directory-like entry for a bucket key."""
@@ -1716,6 +1718,12 @@ type KeyEntry {
 
   """ Present only when this key is an in-progress torrent download."""
   torrent: TorrentDownload
+}
+
+type KeyTag {
+  id: ID!
+  name: String!
+  slug: String!
 }
 
 """Predicted probability for a single CEFR level."""
@@ -2430,6 +2438,12 @@ type ResumeTorrentResponse {
 type RetireItemResponse {
   item: ChecklistItem!
   message: String!
+}
+
+type ReviewContext {
+  reviews: [BlogDetail!]!
+  schema: BlogPropertySetSchema
+  type: BlogPostType!
 }
 
 type RevokeApiKeyResponse {

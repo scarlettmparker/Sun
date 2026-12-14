@@ -26,6 +26,8 @@ import BlogBreadcrumb from "~/components/blog/blog-breadcrumb";
 import KnowledgeGraph from "~/components/knowledge/knowledge-graph";
 import QuizPractice from "~/components/blog/quiz-practice";
 import { QuizPracticeSkeleton } from "~/components/blog/quiz-practice/skeletons";
+import ReviewAttributes from "~/components/blog/review-attributes";
+import { ReviewAttributesSkeleton } from "~/components/blog/review-attributes/skeletons";
 import AttachTextPicker from "~/components/blog/attach-text-picker";
 import IngestBlogDialog from "~/components/blog/ingest-blog-dialog";
 import ConfirmDeleteBlogDialog from "~/components/blog/confirm-delete-blog-dialog";
@@ -111,6 +113,9 @@ const BlogDetail = () => {
               </ScrollArea>
             </CardBody>
           </Card>
+          <Suspense fallback={<ReviewAttributesSkeleton />}>
+            <ReviewAttributes postId={data.id} />
+          </Suspense>
           <Suspense fallback={<QuizPracticeSkeleton />}>
             <QuizPractice post={data as BlogPost} />
           </Suspense>

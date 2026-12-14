@@ -1,0 +1,8 @@
+mutation getPresignedDownloadUrl($input: BucketKeyInput!) {
+  filestoreMutations {
+    getPresignedDownloadUrl(input: $input) {
+      message
+      url
+    }
+  }
+}

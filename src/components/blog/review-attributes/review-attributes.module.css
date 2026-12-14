@@ -1,0 +1,24 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--lg);
+  align-items: baseline;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm);
+}

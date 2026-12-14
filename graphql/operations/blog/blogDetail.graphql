@@ -1,0 +1,54 @@
+query blogDetail($id: ID!) {
+  blogQueries {
+    blogDetail(id: $id) {
+      post {
+        id
+        title
+        content
+        tags
+        remoteObject
+        language
+        parentId
+        parent {
+          id
+          title
+          parent {
+            id
+            title
+          }
+        }
+        type {
+          id
+          name
+        }
+        attachedTexts {
+          id
+          title
+          language
+          level
+          status
+        }
+        createdAt
+        updatedAt
+      }
+      propertySet {
+        entryName
+        values
+        schema {
+          id
+          name
+          ownerKey
+          properties
+        }
+      }
+      linkedPosts {
+        id
+        title
+        type {
+          id
+          name
+        }
+      }
+    }
+  }
+}

@@ -1,31 +1,25 @@
 import { defineLoader } from "@sun/ssr";
 import { executeDocument } from "@sun/api";
-import {
-  LocateBlogPostDocument,
-  type BlogPost,
-  type LocateBlogPostQuery,
-} from "~/generated/graphql";
+import { BlogDetailDocument, type BlogDetailQuery, type BlogPost } from "~/generated/graphql";
 
 const EMPTY_POST: BlogPost = { id: "", title: "", attachedTexts: [] };
 
 /**
- * Loads a single blog post into the page-data cache.
+ * Loads a single blog post and its detail aggregate.
  */
 defineLoader({
   pattern: "blog/:id",
   async loader(params) {
     const id = typeof params.id === "string" ? params.id : "";
     if (!id || id === "create") {
-      return { blogPost: EMPTY_POST };
+      return { blogPost: EMPTY_POST, blogDetail: null };
     }
     try {
-      const result = await executeDocument<LocateBlogPostQuery>(LocateBlogPostDocument, { id });
-      const blogPost = result.success
-        ? (result.data as LocateBlogPostQuery | undefined)?.blogQueries?.locateBlogPost
-        : null;
-      return { blogPost: blogPost ?? EMPTY_POST };
+      const result = await executeDocument<BlogDetailQuery>(BlogDetailDocument, { id });
+      const detail = result.success ? (result.data?.blogQueries?.blogDetail ?? null) : null;
+      return { blogPost: detail?.post ?? EMPTY_POST, blogDetail: detail };
     } catch {
-      return { blogPost: EMPTY_POST };
+      return { blogPost: EMPTY_POST, blogDetail: null };
     }
   },
 });
