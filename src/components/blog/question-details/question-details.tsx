@@ -64,16 +64,16 @@ const QuestionDetails = (props: QuestionDetailsProps) => {
               ))}
             </ol>
           ) : null}
-          <div className={styles.detail_row}>
+          <div className={styles.details}>
             <strong>{t("quiz.answer")}</strong>
             <span className={styles.value}>{question.answer}</span>
+            {question.explanation ? (
+              <>
+                <strong>{t("quiz.explanation")}</strong>
+                <span className={styles.value}>{question.explanation}</span>
+              </>
+            ) : null}
           </div>
-          {question.explanation ? (
-            <div className={styles.detail_row}>
-              <strong>{t("quiz.explanation")}</strong>
-              <span className={styles.value}>{question.explanation}</span>
-            </div>
-          ) : null}
           <div className={styles.attempts}>
             <strong>{t("quiz.history")}</strong>
             {attempts.length > 0 ? (

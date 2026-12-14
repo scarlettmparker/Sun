@@ -36,15 +36,14 @@
   white-space: nowrap;
 }
 
-.detail_row {
-  display: flex;
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--md) var(--lg);
   align-items: baseline;
-  gap: var(--md);
-  flex-wrap: wrap;
 }
 
 .value {
-  flex: 1;
   min-width: 0;
 }
 
