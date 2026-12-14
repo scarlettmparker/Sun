@@ -10,13 +10,16 @@ import com.sun.briareus.codegen.types.BlogGalleryItem;
 import com.sun.briareus.codegen.types.BlogPost;
 import com.sun.briareus.codegen.types.BlogPostInput;
 import com.sun.briareus.codegen.types.BlogPropertySet;
+import com.sun.briareus.codegen.types.BlogPropertySetSchema;
 import com.sun.briareus.codegen.types.BlogWithPropertiesInput;
 import com.sun.briareus.codegen.types.CreateBlogWithPropertiesResponse;
+import com.sun.briareus.codegen.types.ReviewContext;
 import com.sun.briareus.codegen.types.UpdateBlogWithPropertiesResponse;
 import com.sun.briareus.graphql.mappers.AttachedTextMapper;
 import com.sun.briareus.graphql.mappers.BlogDetailMapper;
 import com.sun.briareus.graphql.mappers.BlogGalleryItemMapper;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
+import com.sun.briareus.graphql.mappers.BlogPostTypeMapper;
 import com.sun.briareus.graphql.mappers.BlogPropertySetMapper;
 import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
@@ -35,6 +38,7 @@ import com.sun.gaia.service.UserContextHolder;
 import com.sun.hades.model.ReaderTextEntity;
 import com.sun.hades.repository.ReaderTextRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -57,6 +61,7 @@ public class BlogDetailDataFetcher {
   private final BriareusService briareusService;
   private final BlogPostTypeService blogPostTypeService;
   private final BlogPostMapper blogPostMapper;
+  private final BlogPostTypeMapper blogPostTypeMapper;
   private final BlogDetailMapper blogDetailMapper;
   private final BlogGalleryItemMapper blogGalleryItemMapper;
   private final BlogPropertySetMapper blogPropertySetMapper;
@@ -72,6 +77,7 @@ public class BlogDetailDataFetcher {
 
   public BlogDetailDataFetcher(BriareusService briareusService,
       BlogPostTypeService blogPostTypeService, BlogPostMapper blogPostMapper,
+      BlogPostTypeMapper blogPostTypeMapper,
       BlogDetailMapper blogDetailMapper, BlogGalleryItemMapper blogGalleryItemMapper,
       BlogPropertySetMapper blogPropertySetMapper, AttachedTextMapper attachedTextMapper,
       PropertySetService propertySetService, GalleryItemRepository galleryItemRepository,
@@ -81,6 +87,7 @@ public class BlogDetailDataFetcher {
     this.briareusService = briareusService;
     this.blogPostTypeService = blogPostTypeService;
     this.blogPostMapper = blogPostMapper;
+    this.blogPostTypeMapper = blogPostTypeMapper;
     this.blogDetailMapper = blogDetailMapper;
     this.blogGalleryItemMapper = blogGalleryItemMapper;
     this.blogPropertySetMapper = blogPropertySetMapper;
@@ -112,12 +119,68 @@ public class BlogDetailDataFetcher {
     if (!canView(post)) {
       throw new RuntimeException("Not authorized to view blog post: " + id);
     }
+    return buildBlogDetail(post);
+  }
+
+  /**
+   * Returns the review type, schema, and all visible reviews for a remote object.
+   *
+   * @param remoteObject the remote object id
+   * @return the review context
+   */
+  @Audited(event = "REVIEWCONTEXT", entity = "ReviewContext")
+  @DgsData(parentType = "BlogQueries", field = "reviewContext")
+  @PreAuthorize("@permissions.has('graphql.briareus.reviewContext')")
+  @Transactional(readOnly = true)
+  public ReviewContext reviewContext(String remoteObject) {
+    if (remoteObject == null || remoteObject.isBlank()) {
+      throw new IllegalArgumentException("remoteObject is required");
+    }
+    BlogPostTypeEntity reviewType = blogPostTypeService.findByName("REVIEW")
+        .orElseThrow(() -> new IllegalArgumentException("Review type not found"));
+    BlogPropertySetSchema schema = propertySetService
+        .getSchemaEntity(OWNER_BLOG, "review-attributes")
+        .map(blogPropertySetMapper::mapSchema)
+        .orElse(null);
+    List<BlogDetail> reviews = briareusService
+        .listByRemoteObjects(List.of(remoteObject), currentUserId())
+        .stream()
+        .filter(this::isReview)
+        .sorted(Comparator.comparing(
+            PostEntity::getLastUpdatedAt,
+            Comparator.nullsLast(Comparator.reverseOrder())))
+        .map(this::buildBlogDetail)
+        .toList();
+    return ReviewContext.newBuilder()
+        .type(blogPostTypeMapper.map(reviewType))
+        .schema(schema)
+        .reviews(reviews)
+        .build();
+  }
+
+  /**
+   * Builds a blog detail aggregate for a visible post.
+   *
+   * @param post the post
+   * @return the aggregate detail
+   */
+  private BlogDetail buildBlogDetail(PostEntity post) {
     BlogPost mappedPost = blogPostMapper.map(post);
     BlogPropertySet propertySet = resolvePropertySet(post);
     List<BlogGalleryItem> galleryItems = resolveGallery(post);
     List<AttachedText> attachedTexts = resolveAttachedTexts(post);
     List<BlogPost> linkedPosts = resolveLinkedPosts(post, propertySet);
     return blogDetailMapper.map(mappedPost, propertySet, galleryItems, attachedTexts, linkedPosts);
+  }
+
+  /**
+   * Returns whether a post is a review.
+   *
+   * @param post the post
+   * @return true when the post type is REVIEW
+   */
+  private boolean isReview(PostEntity post) {
+    return post != null && post.getType() != null && "REVIEW".equals(post.getType().getName());
   }
 
   /**

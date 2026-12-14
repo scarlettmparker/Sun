@@ -10,12 +10,15 @@ import com.sun.base.permify.PermifyClient;
 import com.sun.briareus.codegen.types.BlogDetail;
 import com.sun.briareus.codegen.types.BlogPost;
 import com.sun.briareus.codegen.types.BlogPostInput;
+import com.sun.briareus.codegen.types.BlogPostType;
+import com.sun.briareus.codegen.types.ReviewContext;
 import com.sun.briareus.codegen.types.BlogWithPropertiesInput;
 import com.sun.briareus.codegen.types.CreateBlogWithPropertiesResponse;
 import com.sun.briareus.graphql.mappers.AttachedTextMapper;
 import com.sun.briareus.graphql.mappers.BlogDetailMapper;
 import com.sun.briareus.graphql.mappers.BlogGalleryItemMapper;
 import com.sun.briareus.graphql.mappers.BlogPostMapper;
+import com.sun.briareus.graphql.mappers.BlogPostTypeMapper;
 import com.sun.briareus.graphql.mappers.BlogPropertySetMapper;
 import com.sun.briareus.graphql.services.ReviewKeyTagService;
 import com.sun.briareus.model.BlogPostTypeEntity;
@@ -50,6 +53,9 @@ class BlogDetailDataFetcherTest {
 
   @Mock
   private BlogPostMapper blogPostMapper;
+
+  @Mock
+  private BlogPostTypeMapper blogPostTypeMapper;
 
   @Mock
   private BlogDetailMapper blogDetailMapper;
@@ -148,6 +154,38 @@ class BlogDetailDataFetcherTest {
     CreateBlogWithPropertiesResponse result = fetcher.createBlogWithProperties(input);
 
     assertThat(result.getPost()).isEqualTo(blogPost);
+  }
+
+  @Test
+  void reviewContext_returnsReviewTypeSchemaAndReviews() {
+    UUID postId = UUID.randomUUID();
+    PostEntity post = new PostEntity();
+    post.setId(postId);
+    post.setTitle("Review");
+    BlogPostTypeEntity reviewType = new BlogPostTypeEntity();
+    reviewType.setId(UUID.randomUUID());
+    reviewType.setName("REVIEW");
+    post.setType(reviewType);
+    post.setRemoteObject(List.of("dionysus:key:movies/film.mkv"));
+    BlogPostType mappedType = BlogPostType.newBuilder()
+        .id(reviewType.getId().toString())
+        .name("REVIEW")
+        .build();
+    when(blogPostTypeService.findByName("REVIEW")).thenReturn(Optional.of(reviewType));
+    when(propertySetService.getSchemaEntity(eq("Blog"), eq("review-attributes")))
+        .thenReturn(Optional.empty());
+    when(briareusService.listByRemoteObjects(List.of("dionysus:key:movies/film.mkv"), null))
+        .thenReturn(List.of(post));
+    when(blogPostTypeMapper.map(reviewType)).thenReturn(mappedType);
+    when(blogPostMapper.map(post)).thenReturn(BlogPost.newBuilder().id(postId.toString()).title("Review").build());
+    when(blogDetailMapper.map(any(), any(), any(), any(), any()))
+        .thenReturn(BlogDetail.newBuilder().post(BlogPost.newBuilder().id(postId.toString()).build())
+            .galleryItems(List.of()).attachedTexts(List.of()).linkedPosts(List.of()).build());
+
+    ReviewContext context = fetcher.reviewContext("dionysus:key:movies/film.mkv");
+
+    assertThat(context.getType()).isEqualTo(mappedType);
+    assertThat(context.getReviews()).hasSize(1);
   }
 
   @Test

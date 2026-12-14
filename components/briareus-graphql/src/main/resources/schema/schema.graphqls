@@ -69,6 +69,12 @@ type BlogDetail {
   linkedPosts: [BlogPost!]!
 }
 
+type ReviewContext {
+  type: BlogPostType!
+  schema: BlogPropertySetSchema
+  reviews: [BlogDetail!]!
+}
+
 input BlogWithPropertiesInput {
   title: String!
   content: String!
@@ -87,6 +93,7 @@ type BlogQueries {
   blogPostTypes: [BlogPostType!]!
   children(parentId: ID!, pagination: PaginationInput): PagedBlogPosts!
   blogDetail(id: ID!): BlogDetail!
+  reviewContext(remoteObject: String!): ReviewContext!
 }
 
 enum SourceKind {
