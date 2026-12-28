@@ -1,5 +1,6 @@
 package com.sun.dionysus.config;
 
+import com.sun.dionysus.transcode.TranscodeProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -9,8 +10,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import java.util.concurrent.Executor;
 
 /**
- * Async and scheduling support for the torrent client: a bounded executor for
- * downloads and uploads, and the scheduler for watchdogs.
+ * Async and scheduling support for torrent jobs and background transcodes.
  */
 @Configuration
 @EnableAsync
@@ -27,6 +27,25 @@ public class AsyncConfig {
     executor.setMaxPoolSize(4);
     executor.setQueueCapacity(64);
     executor.setThreadNamePrefix("torrent-async-");
+    executor.setWaitForTasksToCompleteOnShutdown(true);
+    executor.setAwaitTerminationSeconds(30);
+    executor.initialize();
+    return executor;
+  }
+
+  /**
+   * Executor used to run queued video transcodes off the request thread.
+   *
+   * @param transcodeProperties the transcode settings.
+   */
+  @Bean(name = "transcodeTaskExecutor")
+  public Executor transcodeTaskExecutor(TranscodeProperties transcodeProperties) {
+    int concurrency = Math.max(1, transcodeProperties.getMaxConcurrent());
+    ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    executor.setCorePoolSize(concurrency);
+    executor.setMaxPoolSize(concurrency);
+    executor.setQueueCapacity(64);
+    executor.setThreadNamePrefix("transcode-async-");
     executor.setWaitForTasksToCompleteOnShutdown(true);
     executor.setAwaitTerminationSeconds(30);
     executor.initialize();

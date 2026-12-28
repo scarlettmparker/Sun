@@ -6,7 +6,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -67,14 +69,16 @@ public class TranscodeService {
     Path output = null;
     try {
       output = createOutputFile();
-      int exit = runFfmpeg(buildCommand(input, output, info, useNvenc), info.durationSeconds(), progressListener);
-      if (exit != 0 && useNvenc) {
-        logger.warn("NVENC failed for {} with code {}; retrying with x264", input, exit);
+      FfmpegRun run = runFfmpeg(
+          buildCommand(input, output, info, useNvenc), info.durationSeconds(), progressListener);
+      if (run.exitCode() != 0 && useNvenc) {
+        logger.warn("NVENC failed for {} with code {}; retrying with x264", input, run.exitCode());
         useNvenc = false;
-        exit = runFfmpeg(buildCommand(input, output, info, false), info.durationSeconds(), progressListener);
+        run = runFfmpeg(
+            buildCommand(input, output, info, false), info.durationSeconds(), progressListener);
       }
-      if (exit != 0) {
-        throw new IOException("ffmpeg exited with code " + exit);
+      if (run.exitCode() != 0) {
+        throw new IOException(ffmpegFailure(run));
       }
       String encoder = remux ? "copy" : (useNvenc ? NVENC_ENCODER : X264_ENCODER);
       return new TranscodeResult(output, remux, encoder);
@@ -356,14 +360,21 @@ public class TranscodeService {
    * @throws IOException when the process cannot start.
    * @throws InterruptedException when the thread is interrupted.
    */
-  private int runFfmpeg(List<String> command, double durationSeconds, Consumer<Double> progressListener)
+  private FfmpegRun runFfmpeg(List<String> command, double durationSeconds, Consumer<Double> progressListener)
       throws IOException, InterruptedException {
     Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
     double lastReported = -1;
+    Deque<String> tail = new ArrayDeque<>();
     try (BufferedReader reader = new BufferedReader(
         new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
       String line;
       while ((line = reader.readLine()) != null) {
+        if (!isProgressLine(line)) {
+          tail.addLast(line);
+          if (tail.size() > 20) {
+            tail.removeFirst();
+          }
+        }
         if (progressListener == null) {
           continue;
         }
@@ -382,7 +393,40 @@ public class TranscodeService {
     if (exit == 0 && progressListener != null) {
       progressListener.accept(1.0);
     }
-    return exit;
+    return new FfmpegRun(exit, String.join("\n", tail));
+  }
+
+  /**
+   * Reports whether an ffmpeg output line is a progress field.
+   *
+   * @param line the output line.
+   * @return true when the line belongs to the progress report.
+   */
+  private boolean isProgressLine(String line) {
+    int equals = line.indexOf('=');
+    if (equals <= 0) {
+      return false;
+    }
+    String key = line.substring(0, equals);
+    return switch (key) {
+      case "frame", "fps", "bitrate", "total_size", "out_time_us", "out_time_ms", "out_time",
+          "dup_frames", "drop_frames", "speed", "progress" -> true;
+      default -> key.startsWith("stream_");
+    };
+  }
+
+  /**
+   * Builds an error message with the tail of ffmpeg output.
+   *
+   * @param run the failed ffmpeg run.
+   * @return the error message.
+   */
+  private String ffmpegFailure(FfmpegRun run) {
+    String tail = run.tail().trim();
+    if (tail.isEmpty()) {
+      return "ffmpeg exited with code " + run.exitCode();
+    }
+    return "ffmpeg exited with code " + run.exitCode() + ": " + tail;
   }
 
   /**
@@ -519,5 +563,14 @@ public class TranscodeService {
     } catch (IOException e) {
       logger.warn("Could not delete temporary transcode file {}", path, e);
     }
+  }
+
+  /**
+   * Captures an ffmpeg exit code and recent diagnostic output.
+   *
+   * @param exitCode the process exit code.
+   * @param tail recent non-progress output lines.
+   */
+  private record FfmpegRun(int exitCode, String tail) {
   }
 }

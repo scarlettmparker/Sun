@@ -88,6 +88,7 @@ public class TorrentCompletionService {
       }
 
       boolean transcodeStarted = false;
+      ArrayList<String> transcodeErrors = new ArrayList<>();
       try (Stream<Path> allFiles = Files.walk(scratch)) {
         var videoFiles =
             allFiles.filter(Files::isRegularFile).filter(transcodeService::isVideoFile).toList();
@@ -130,9 +131,16 @@ public class TorrentCompletionService {
               Files.deleteIfExists(mp4);
             }
           } catch (Exception e) {
-            logger.warn("Failed to transcode {} to MP4: {}", matchedKey, e.getMessage());
+            logger.error("Failed to transcode {} to MP4", matchedKey, e);
+            String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            transcodeErrors.add(matchedKey + ": " + reason);
           }
         }
+      }
+
+      if (!transcodeErrors.isEmpty()) {
+        job.setErrorMessage(
+            truncate("Transcode failed: " + String.join("; ", transcodeErrors), 4000));
       }
 
       for (String key : uploadedKeys) {

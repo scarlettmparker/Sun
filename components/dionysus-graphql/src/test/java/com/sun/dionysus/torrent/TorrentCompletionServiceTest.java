@@ -146,6 +146,7 @@ class TorrentCompletionServiceTest {
     service.complete(jobId);
 
     assertThat(job.getStatus()).isEqualTo(TorrentStatus.COMPLETED);
+    assertThat(job.getErrorMessage()).contains("movie.mkv: boom");
     verify(s3Client, never()).deleteObject(any(DeleteObjectRequest.class));
     verify(keyDetailService)
         .createOrUpdateDetail(eq("bucket"), eq("tv/movie/movie.mkv"), eq("movie.mkv"), anyString());

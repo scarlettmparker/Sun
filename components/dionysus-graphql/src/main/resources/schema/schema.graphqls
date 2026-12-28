@@ -11,6 +11,24 @@ enum TorrentJobStatus {
   CANCELLED
 }
 
+# Lifecycle state of a background video transcode job.
+enum TranscodeStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+# Snapshot of a background video transcode job.
+type TranscodeJob {
+  bucket: String!
+  key: String!
+  mp4Key: String!
+  status: TranscodeStatus!
+  progress: Float!
+  error: String
+}
+
 # Represents a storage bucket.
 type Bucket {
   id: String!
@@ -57,6 +75,8 @@ type FilestoreQueries {
   searchTorrents(query: String!): [TorrentSearchResult!]!
   # Lists subtitles for a video key.
   subtitles(bucket: String!, keyPath: String!): [Subtitle!]!
+  # Returns the latest background transcode state for a video key.
+  transcodeStatus(bucket: String!, key: String!): TranscodeJob
 }
 
 # Directory-like entry for a bucket key.
@@ -301,6 +321,8 @@ type FilestoreMutations {
   fetchSubtitle(input: FetchSubtitleInput!): FetchSubtitleResponse!
   # Deletes a subtitle object.
   deleteSubtitle(input: DeleteSubtitleInput!): DeleteSubtitleResponse!
+  # Queues a background transcode to MP4 for an MKV or AVI file.
+  transcodeVideo(input: BucketKeyInput!): TranscodeJob!
 }
 
 extend type Query {
