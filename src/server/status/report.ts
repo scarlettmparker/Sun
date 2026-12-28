@@ -57,12 +57,24 @@ function formatSince(ms: number | null): string | null {
 }
 
 /**
+ * Runs systemctl in the user scope first, then falls back to the system scope.
+ */
+async function runSystemctl(args: string[]): Promise<string> {
+  try {
+    const { stdout } = await execFileAsync("systemctl", ["--user", ...args]);
+    return stdout;
+  } catch {
+    const { stdout } = await execFileAsync("systemctl", args);
+    return stdout;
+  }
+}
+
+/**
  * Reads a unit's active state and start time.
  */
 async function unitState(unit: string): Promise<{ active: boolean; since: number | null }> {
   try {
-    const { stdout } = await execFileAsync("systemctl", [
-      "--user",
+    const stdout = await runSystemctl([
       "show",
       unit,
       "-p",
@@ -96,8 +108,7 @@ async function resolveUnit(app: AppEntry): Promise<{ unit: string; port: number 
     return { unit: app.unit, port: app.port };
   }
   try {
-    const { stdout } = await execFileAsync("systemctl", [
-      "--user",
+    const stdout = await runSystemctl([
       "list-units",
       "--all",
       "--plain",
