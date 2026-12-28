@@ -1,7 +1,9 @@
 package com.sun.dionysus.transcode;
 
+import com.sun.dionysus.service.KeyDetailService;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -39,6 +41,7 @@ public class TranscodeJobService {
   private final S3Presigner s3Presigner;
   private final TranscodeService transcodeService;
   private final TranscodeProperties transcodeProperties;
+  private final KeyDetailService keyDetailService;
   private final Executor executor;
   private final ConcurrentMap<JobKey, TranscodeJob> jobs = new ConcurrentHashMap<>();
 
@@ -49,6 +52,7 @@ public class TranscodeJobService {
    * @param s3Presigner the internal presigner for uploads.
    * @param transcodeService the ffmpeg transcode service.
    * @param transcodeProperties the transcode settings.
+   * @param keyDetailService the key detail metadata service.
    * @param executor the executor running background jobs.
    */
   public TranscodeJobService(
@@ -56,11 +60,13 @@ public class TranscodeJobService {
       @Qualifier("internalS3Presigner") S3Presigner s3Presigner,
       TranscodeService transcodeService,
       TranscodeProperties transcodeProperties,
+      KeyDetailService keyDetailService,
       @Qualifier("transcodeTaskExecutor") Executor executor) {
     this.s3Client = s3Client;
     this.s3Presigner = s3Presigner;
     this.transcodeService = transcodeService;
     this.transcodeProperties = transcodeProperties;
+    this.keyDetailService = keyDetailService;
     this.executor = executor;
   }
 
@@ -87,6 +93,7 @@ public class TranscodeJobService {
       return existing;
     }
     if (objectExists(bucket, mp4Key)) {
+      keyDetailService.createOrUpdateDetail(bucket, mp4Key, mp4Key, contentTypeFor(mp4Key));
       TranscodeJob done = new TranscodeJob(bucket, key, mp4Key, TranscodeStatus.DONE, 1.0, null);
       jobs.put(jobKey, done);
       return done;
@@ -144,9 +151,12 @@ public class TranscodeJobService {
           update(jobKey, TranscodeStatus.RUNNING, progress, null));
       output = result.output();
       uploadViaPresign(queued.bucket(), queued.mp4Key(), output);
+      keyDetailService.createOrUpdateDetail(
+          queued.bucket(), queued.mp4Key(), queued.mp4Key(), contentTypeFor(queued.mp4Key()));
       if (!transcodeProperties.isKeepOriginal()) {
         s3Client.deleteObject(DeleteObjectRequest.builder()
             .bucket(queued.bucket()).key(queued.key()).build());
+        keyDetailService.archiveDetail(queued.bucket(), queued.key());
       }
       update(jobKey, TranscodeStatus.DONE, 1.0, null);
       logger.info(
@@ -218,6 +228,17 @@ public class TranscodeJobService {
       logger.warn("Could not check presence of {}/{}", bucket, key, e);
       return false;
     }
+  }
+
+  /**
+   * Guesses the MIME type for a key path.
+   *
+   * @param key the key path.
+   * @return the guessed MIME type.
+   */
+  private String contentTypeFor(String key) {
+    String guess = URLConnection.guessContentTypeFromName(key);
+    return guess == null ? "application/octet-stream" : guess;
   }
 
   /**

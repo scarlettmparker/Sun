@@ -39,6 +39,7 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;
 import software.amazon.awssdk.services.s3.model.CopyObjectRequest;
 import software.amazon.awssdk.services.s3.model.CopyObjectResponse;
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.paginators.ListObjectsV2Iterable;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -483,6 +484,33 @@ class FilestoreDataFetcherTest {
     KeyDetail result = fetcher.locate("my-bucket", "missing.txt");
 
     assertThat(result).isNull();
+  }
+
+  @Test
+  void locate_createsDetailForExistingObject() {
+    KeyDetailEntity created = new KeyDetailEntity();
+    created.setBucket("my-bucket");
+    created.setKeyPath("tv/movie.mp4");
+    created.setName("movie.mp4");
+    KeyDetail expected = new KeyDetail();
+    expected.setBucket("my-bucket");
+    expected.setKeyPath("tv/movie.mp4");
+    expected.setName("movie.mp4");
+
+    when(keyDetailService.locateByBucketAndKeyPath("my-bucket", "tv/movie.mp4"))
+        .thenReturn(Optional.empty());
+    when(s3Client.headObject(any(HeadObjectRequest.class)))
+        .thenReturn(HeadObjectResponse.builder().contentType("video/mp4").build());
+    when(keyDetailService.createOrUpdateDetail(
+            "my-bucket", "tv/movie.mp4", "tv/movie.mp4", "video/mp4"))
+        .thenReturn(created);
+    when(keyDetailMapper.map(created)).thenReturn(expected);
+
+    KeyDetail result = fetcher.locate("my-bucket", "tv/movie.mp4");
+
+    assertThat(result).isSameAs(expected);
+    verify(keyDetailService)
+        .createOrUpdateDetail("my-bucket", "tv/movie.mp4", "tv/movie.mp4", "video/mp4");
   }
 
   /**

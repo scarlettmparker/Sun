@@ -30,6 +30,7 @@ import com.sun.dionysus.service.torrent.TorrentJobService;
 import com.sun.dionysus.torrent.TorrentJobViewService;
 import jakarta.annotation.PostConstruct;
 import java.net.HttpURLConnection;
+import java.net.URLConnection;
 import java.time.Duration;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -191,7 +192,45 @@ public class FilestoreDataFetcher {
     logger.info("Locating key detail for bucket: {} at path: {}", bucket, keyPath);
     Optional<KeyDetailEntity> entity =
         keyDetailService.locateByBucketAndKeyPath(bucket, keyPath);
-    return entity.map(keyDetailMapper::map).orElse(null);
+    if (entity.isPresent()) {
+      return keyDetailMapper.map(entity.get());
+    }
+    KeyDetailEntity created = detailForExistingObject(bucket, keyPath);
+    return created == null ? null : keyDetailMapper.map(created);
+  }
+
+  /**
+   * Creates missing key detail metadata for an existing S3 object.
+   *
+   * @param bucket the bucket holding the object.
+   * @param keyPath the object key path.
+   * @return the created detail, or null when the object does not exist.
+   */
+  private KeyDetailEntity detailForExistingObject(String bucket, String keyPath) {
+    if (keyPath == null || keyPath.isBlank() || keyPath.endsWith("/")) {
+      return null;
+    }
+    HeadObjectResponse head;
+    try {
+      head = s3Client.headObject(
+          HeadObjectRequest.builder().bucket(bucket).key(keyPath).build());
+    } catch (NoSuchKeyException e) {
+      return null;
+    } catch (S3Exception e) {
+      if (e.statusCode() == 404) {
+        return null;
+      }
+      logger.warn("Could not check object for missing key detail {}/{}", bucket, keyPath, e);
+      return null;
+    }
+    if (head == null) {
+      return null;
+    }
+    String contentType = head.contentType();
+    if (contentType == null || contentType.isBlank()) {
+      contentType = URLConnection.guessContentTypeFromName(keyPath);
+    }
+    return keyDetailService.createOrUpdateDetail(bucket, keyPath, keyPath, contentType);
   }
 
   /**

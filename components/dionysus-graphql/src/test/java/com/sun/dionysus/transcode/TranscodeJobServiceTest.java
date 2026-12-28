@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import com.sun.dionysus.service.KeyDetailService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Executor;
@@ -48,6 +49,7 @@ class TranscodeJobServiceTest {
   @Mock private S3Presigner s3Presigner;
   @Mock private TranscodeService transcodeService;
   @Mock private TranscodeProperties transcodeProperties;
+  @Mock private KeyDetailService keyDetailService;
   @Mock private Executor executor;
 
   @Test
@@ -70,6 +72,8 @@ class TranscodeJobServiceTest {
     assertThat(finished.progress()).isEqualTo(1.0);
     assertThat(finished.mp4Key()).isEqualTo("movie.mp4");
     verify(service).uploadViaPresign(eq("bucket"), eq("movie.mp4"), eq(output));
+    verify(keyDetailService).createOrUpdateDetail("bucket", "movie.mp4", "movie.mp4", "video/mp4");
+    verify(keyDetailService).archiveDetail("bucket", "movie.mkv");
     verify(s3Client).deleteObject(any(DeleteObjectRequest.class));
     assertThat(input).doesNotExist();
     assertThat(output).doesNotExist();
@@ -86,6 +90,8 @@ class TranscodeJobServiceTest {
     assertThat(job.status()).isEqualTo(TranscodeStatus.DONE);
     assertThat(job.progress()).isEqualTo(1.0);
     assertThat(job.mp4Key()).isEqualTo("folder/movie.mp4");
+    verify(keyDetailService)
+        .createOrUpdateDetail("bucket", "folder/movie.mp4", "folder/movie.mp4", "video/mp4");
     verifyNoInteractions(transcodeService, executor);
   }
 
@@ -123,6 +129,7 @@ class TranscodeJobServiceTest {
     assertThat(failed.progress()).isEqualTo(0.4);
     assertThat(failed.error()).isEqualTo("boom");
     verify(service, never()).uploadViaPresign(anyString(), anyString(), any(Path.class));
+    verifyNoInteractions(keyDetailService);
     assertThat(input).doesNotExist();
   }
 
@@ -156,7 +163,7 @@ class TranscodeJobServiceTest {
    */
   private TranscodeJobService newService(Executor executor) {
     return new TranscodeJobService(
-        s3Client, s3Presigner, transcodeService, transcodeProperties, executor);
+        s3Client, s3Presigner, transcodeService, transcodeProperties, keyDetailService, executor);
   }
 
   /**
